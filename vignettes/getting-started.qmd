@@ -28,8 +28,8 @@ You write these pages with Shiny. The inputs and outputs of shinytangle work lik
 
 ```{r}
 #| eval: false
-# install.packages("remotes")
-remotes::install_github("coatless-rpkg/shinytangle")
+# install.packages("pak")
+pak::pak("coatless-rpkg/shinytangle")
 ```
 
 ## Put a number in a sentence

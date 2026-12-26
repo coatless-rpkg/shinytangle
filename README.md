@@ -24,8 +24,8 @@ Explanations](https://worrydream.com/ExplorableExplanations/).
 ## Installation
 
 ``` r
-# install.packages("remotes")
-remotes::install_github("coatless-rpkg/shinytangle")
+# install.packages("pak")
+pak::pak("coatless-rpkg/shinytangle")
 ```
 
 ## Put a number in a sentence
@@ -186,18 +186,20 @@ Some details that matter in a classroom:
 
 ## Guides
 
-- `vignette("getting-started", package = "shinytangle")` starts from one
-  number in one sentence.
-- `vignette("numbers-and-words", package = "shinytangle")` covers
-  limits, units, formats, words, and results.
-- `vignette("equations-and-plots", package = "shinytangle")` covers
-  equations, points to drag, and before-and-after pictures.
-- `vignette("teaching", package = "shinytangle")` has advice on what to
-  make interactive, and something to try in each example.
-
-`install_github()` leaves the guides out unless you add
-`build_vignettes = TRUE`, which needs [Quarto](https://quarto.org) and
-its R package.
+- [Get
+  started](https://r-pkg.thecoatlessprofessor.com/shinytangle/articles/getting-started.html)
+  goes from one number in one sentence to an app with a plot.
+- [Numbers, words, and
+  results](https://r-pkg.thecoatlessprofessor.com/shinytangle/articles/numbers-and-words.html)
+  covers limits, units, formats, and words to click.
+- [Equations and
+  plots](https://r-pkg.thecoatlessprofessor.com/shinytangle/articles/equations-and-plots.html)
+  covers numbers inside equations, points to drag, and before-and-after
+  pictures.
+- [Teach with an
+  explanation](https://r-pkg.thecoatlessprofessor.com/shinytangle/articles/teaching.html)
+  has advice on what to make interactive, and something to try in each
+  example.
 
 ## Examples
 
