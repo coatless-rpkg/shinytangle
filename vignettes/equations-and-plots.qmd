@@ -11,12 +11,10 @@ knitr:
   opts_chunk:
     collapse: true
     comment: "#>"
-    eval: false
 ---
 
 ```{r}
 #| include: false
-#| eval: true
 source("figures/figure.R")
 ```
 
@@ -27,6 +25,7 @@ An equation, a sentence, and a picture often say the same thing. With shinytangl
 Write the equation in LaTeX between `$$` and `$$`, or between `\(` and `\)` to keep it in the sentence. Use a raw string, `r"(...)"`, so that you do not have to double every backslash.
 
 ```{r}
+#| eval: false
 library(shiny)
 library(shinytangle)
 
@@ -53,6 +52,7 @@ The equations are typeset with [KaTeX](https://katex.org), which comes with the 
 This formula has a number to drag in every place, one of them under a root, and it ends in a result:
 
 ```{r}
+#| eval: false
 ui <- fluidPage(
   tangle(
     r"($$z = \frac{{average} - {expected}}{{sd} / \sqrt{n}} = {z}$$)",
@@ -78,6 +78,7 @@ Some ideas are easier to grab in the picture than in the text. `tanglePoint()` a
 `r figure("point-and-numbers", "Drag the point and both numbers change. Drag a number and the point moves.")`
 
 ```{r}
+#| eval: false
 ui <- fluidPage(
   tangle(
     r"(Drag the lowest point: $$y = (x - {h})^2 + {k}$$)",
@@ -103,6 +104,7 @@ Keep the axes still by setting `xlim` and `ylim`, or `coord_cartesian()` in ggpl
 With only `x` or only `y`, the handle is a line across the whole plot. That suits a cutoff, an average, or a point in time.
 
 ```{r}
+#| eval: false
 plotOutput("histogram") |> tanglePoint(x = "cutoff")
 ```
 
@@ -111,6 +113,7 @@ plotOutput("histogram") |> tanglePoint(x = "cutoff")
 If the position alone tells the story, put the inputs straight into `tanglePoint()`. Your code reads them the same way.
 
 ```{r}
+#| eval: false
 plotOutput("plot") |>
   tanglePoint(
     x = tangleNumericInput("px", 7, min = 0, max = 10, step = 0.1),
@@ -130,6 +133,7 @@ People notice a difference more easily than a state. Every input remembers its v
 Draw the old picture lightly, then the new one on top:
 
 ```{r}
+#| eval: false
 x <- 1:8
 y <- c(1.9, 2.1, 3.2, 3.1, 4.4, 4.3, 5.6, 5.7)
 

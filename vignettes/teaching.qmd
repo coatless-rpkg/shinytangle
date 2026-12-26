@@ -11,12 +11,10 @@ knitr:
   opts_chunk:
     collapse: true
     comment: "#>"
-    eval: false
 ---
 
 ```{r}
 #| include: false
-#| eval: true
 source("figures/figure.R")
 ```
 
@@ -29,6 +27,7 @@ The idea is Bret Victor's. His essay [Explorable Explanations](https://worrydrea
 Write the claim as you would in a handout. Read it aloud. Then find the number that a student would ask about: "What if there were more of them?" That number is the input. What the claim says about it is the result.
 
 ```{r}
+#| eval: false
 tangle(
   "Test {n} people, and the average is known to within **{margin}** points.",
   n = tangleNumericInput("n", 100, min = 10, max = 10000, log = TRUE)
@@ -54,6 +53,7 @@ Put the question before the result: "How many people do you need to halve the wi
 One random sample looks like the truth. Several look like chance. An `actionLink()` in the text draws a new one:
 
 ```{r}
+#| eval: false
 ui <- fluidPage(
   tangle(
     "Here are {n} random values, with an average of {average}. {again}

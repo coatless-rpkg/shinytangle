@@ -11,12 +11,10 @@ knitr:
   opts_chunk:
     collapse: true
     comment: "#>"
-    eval: false
 ---
 
 ```{r}
 #| include: false
-#| eval: true
 source("figures/figure.R")
 ```
 
@@ -29,6 +27,7 @@ You write these pages with Shiny. The inputs and outputs of shinytangle work lik
 ## Install the package
 
 ```{r}
+#| eval: false
 # install.packages("remotes")
 remotes::install_github("coatless-rpkg/shinytangle")
 ```
@@ -38,6 +37,7 @@ remotes::install_github("coatless-rpkg/shinytangle")
 `tangleNumericInput()` is an input that is small enough for a paragraph. `tangleOutput()` marks the place for a result, and `renderTangle()` fills it.
 
 ```{r}
+#| eval: false
 library(shiny)
 library(shinytangle)
 
@@ -70,6 +70,7 @@ Nothing about the app is special. `input$cookies` is a number, so it also works 
 A sentence with several inputs is hard to read as code. With `tangle()` you write the text the way it will be read, and put a name in braces wherever something can change.
 
 ```{r}
+#| eval: false
 ui <- fluidPage(
   tangle(
     "Toss a {coin} coin {n} times. You should see about **{heads}** heads.",
@@ -100,6 +101,7 @@ Three rules cover most of it:
 Any Shiny output can go in the page, before or after the text, or inside it with a name of its own. This is a complete app with a plot that follows the sentence:
 
 ```{r}
+#| eval: false
 ui <- fluidPage(
   tangle(
     "Toss a {coin} coin {n} times. You should see about **{heads}** heads.
@@ -132,6 +134,7 @@ If a plot takes longer to draw than the reader takes to drag, shinytangle skips 
 The package comes with eight small explanations. Each is a single file to read and change.
 
 ```{r}
+#| eval: false
 runExample("coin-flips", package = "shinytangle")
 ```
 

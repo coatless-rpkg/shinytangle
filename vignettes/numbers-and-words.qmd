@@ -11,12 +11,10 @@ knitr:
   opts_chunk:
     collapse: true
     comment: "#>"
-    eval: false
 ---
 
 ```{r}
 #| include: false
-#| eval: true
 source("figures/figure.R")
 ```
 
@@ -27,6 +25,7 @@ This guide covers the three things that go inside a sentence: numbers to drag, w
 Give a number its limits, so that a reader can drag without fear of ending up somewhere strange.
 
 ```{r}
+#| eval: false
 tangleNumericInput("temperature", 20, min = -10, max = 40)
 tangleNumericInput("dose", 2.5, min = 0, max = 10, step = 0.5)
 ```
@@ -50,6 +49,7 @@ Scrolling past a number never changes it.
 Some quantities matter on every scale, such as the size of a sample. With `log = TRUE`, a drag multiplies the number instead of adding to it.
 
 ```{r}
+#| eval: false
 tangleNumericInput("n", 100, min = 10, max = 10000, log = TRUE)
 ```
 
@@ -62,6 +62,7 @@ The number lands on two significant digits, such as 90, 100, and 110, then 900, 
 `prefix` and `suffix` belong to the number on the page, and not to the value. Give two suffixes to have the unit agree with the number.
 
 ```{r}
+#| eval: false
 tangleNumericInput("price", 4, min = 0, max = 20, digits = 2, prefix = "$")
 tangleNumericInput("cookies", 3, min = 0, suffix = c(" cookie", " cookies"))
 ```
@@ -73,6 +74,7 @@ tangleNumericInput("cookies", 3, min = 0, suffix = c(" cookie", " cookies"))
 `r figure("formats", "A format works in both directions. Readers can type <code>40%</code>, <code>2k</code>, or <code>July</code>, and your code gets a number.")`
 
 ```{r}
+#| eval: false
 tangleNumericInput("rate", 0.35, min = 0, max = 1, format = "percent")
 tangleNumericInput("people", 12500, min = 0, step = 100, format = "comma")
 tangleNumericInput("pitch", 1500, step = 100, format = "si", suffix = " Hz")
@@ -88,6 +90,7 @@ A choice between a few words reads better as a word than as a menu. `tangleChoic
 `r figure("words", "The names are what readers see, and the values are what your code gets.")`
 
 ```{r}
+#| eval: false
 tangleChoiceInput("coin", c(fair = 0.5, biased = 0.7, "two-headed" = 1))
 tangleToggleInput("sides", on = "two-sided", off = "one-sided", value = TRUE)
 ```
@@ -97,6 +100,7 @@ A value keeps its type. `input$coin` is a number, ready for arithmetic, and `inp
 One side of a toggle can be empty. Then it is a gap to click, like a blank on a worksheet:
 
 ```{r}
+#| eval: false
 p(
   "The two groups are",
   tangleToggleInput("negate", on = "not", off = ""),
@@ -109,6 +113,7 @@ p(
 `renderTangle()` takes a single number or a piece of text.
 
 ```{r}
+#| eval: false
 output$average <- renderTangle(mean(scores()), digits = 1)
 output$share <- renderTangle(mean(scores() > 50), format = "percent")
 output$cost <- renderTangle(input$n * 2.5, digits = 2, prefix = "$")
@@ -120,6 +125,7 @@ Set `digits` for a number that changes a lot. The result then keeps a steady wid
 A result can also be words. A sentence that changes its mind is often clearer than one more number:
 
 ```{r}
+#| eval: false
 output$verdict <- renderTangle({
   if (p_value() < 0.05) "be a surprise" else "be nothing unusual"
 })
@@ -146,6 +152,7 @@ An input or output that you keep in a variable is found by its name. A name can 
 Each input has an update function. This link starts the explanation over:
 
 ```{r}
+#| eval: false
 ui <- fluidPage(
   tangle(
     "Roll {dice} dice. {reset}",
@@ -168,5 +175,6 @@ server <- function(input, output, session) {
 Inputs take their color from a Bootstrap 5 theme, dark mode included. To pick a color yourself, set one property in CSS:
 
 ```{r}
+#| eval: false
 tags$style("body { --shinytangle-color: #b3261e; }")
 ```
