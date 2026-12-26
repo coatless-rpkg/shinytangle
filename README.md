@@ -179,8 +179,8 @@ Some details that matter in a classroom:
 - Everything works from the keyboard, and inputs are announced to screen
   readers.
 - A slow plot skips to the latest value instead of falling behind.
-- Colors follow a Bootstrap 5 theme, dark mode included. To pick your
-  own, set `--shinytangle-color` in CSS.
+- Colors follow a Bootstrap 5 theme, dark mode included. With `color`, a
+  number can have the color of its line in the plot.
 - Each input has an update function, and all of them work in modules, in
   `renderUI()`, and with bookmarking.
 

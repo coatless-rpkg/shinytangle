@@ -236,3 +236,35 @@ def before_and_after(f):
     f.text(312, Y(40) - 13, "input$n", 17, "code", "blue")
     f.text(312, Y(20) + 29, "input$n_before", 17, "code", "soft")
     f.note(474, 32, ["A new change begins, so before is now 40"], (450, Y(40) - 4), "middle", 16, start=(456, 38), bend=(0, 0))
+
+
+@figure(720, 400)
+def colors(f):
+    """The sentence Sides of 5, 4, and 3 make a right triangle, above that triangle. The 5 and the bottom side
+    are blue, the 4 and the left side are brown, and the 3 and the right side are plum. A thread of the same
+    color leads from each number to its side. The letters a, b and c name the sides as well. Beside it is the
+    code for the brown side, with one color in both places: color in the text, and col in the plot."""
+    f.rect(8, 14, 704, 84, "page", "line")
+    parts = f.run(360, 66, ["Sides of ", ("5", "a"), ", ", ("4", "b"), ", and ", ("3", "c"), " make ", ("a right triangle", "result"), "."], 31, anchor="middle")
+    a, b, c = parts[1], parts[3], parts[5]
+    for n, side in ((a, "a"), (b, "b"), (c, "c")):
+        f.underline(n.left, n.right, n.base + 8, 1.8, side)
+
+    unit, left, floor = 66, 112, 346
+    right, top = left + 5 * unit, (left + 3.2 * unit, floor - 2.4 * unit)
+    f.add(f'<path d="M{left} {floor}H{right:.1f}L{top[0]:.1f} {top[1]:.1f}z" fill="{f.c["panel"]}"/>')
+    f.line(f"M{left} {floor}H{right:.1f}", "a", 6)
+    f.line(f"M{left} {floor}L{top[0]:.1f} {top[1]:.1f}", "b", 6)
+    f.line(f"M{right:.1f} {floor}L{top[0]:.1f} {top[1]:.1f}", "c", 6)
+
+    ax, bx, cx, cy = (left + right) / 2, (left + top[0]) / 2, (right + top[0]) / 2, (floor + top[1]) / 2
+    f.thread(b.x, b.under + 8, bx, cy - 8, "b", 2.2)
+    f.thread(c.x, c.under + 8, cx, cy - 8, "c", 2.2)
+    f.line(f"M{a.x:.1f} {a.under + 8:.1f}C{a.x:.1f} 158 60 132 60 214V340C60 380 84 386 116 386H{ax - 22:.1f}C{ax - 6:.1f} 386 {ax:.1f} 380 {ax:.1f} 364", "a", 2.2)
+    f.tip(ax, floor + 9, -90, "a")
+    for x, y, side in ((ax, floor - 16, "a"), (bx + 27, cy + 24, "b"), (cx - 24, cy + 20, "c")):
+        f.text(x, y, side, 21, "bold", side, "middle")
+
+    for y, where, code in ((228, "In the text", "color"), (300, "In the plot", "col")):
+        f.label_(484, y, where)
+        f.run(484, y + 27, [(f"{code} = ", "ink"), (f'"{f.c["b"]}"', "b")], 19, "code")

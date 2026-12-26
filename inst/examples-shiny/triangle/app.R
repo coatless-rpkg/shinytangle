@@ -1,10 +1,16 @@
 # Text that changes its mind: the words depend on whether the sides can meet.
+# Each side has the color of its number.
 
 library(shiny)
 library(shinytangle)
 
+colors <- c(a = "#0072B2", b = "#A46313", c = "#900562")
+
 side <- function(id, value) {
-  tangleNumericInput(id, value, min = 0.5, max = 10, step = 0.5, label = paste("Side", id))
+  tangleNumericInput(id, value,
+    min = 0.5, max = 10, step = 0.5,
+    label = paste("Side", id), color = colors[id]
+  )
 }
 
 ui <- fluidPage(
@@ -46,15 +52,21 @@ server <- function(input, output, session) {
 
     par(mar = rep(1.5, 4), xpd = NA)
     plot(x, y, type = "n", asp = 1, axes = FALSE, ann = FALSE)
-    polygon(x, y, col = "#e3ebf6", border = "#1d5fc4", lwd = 2)
+    polygon(x, y, col = "#f3f6fb", border = NA)
 
-    # Push each label away from the edge it names, straight out of the triangle
     from <- c(1, 3, 2)
     to <- c(2, 1, 3)
+    segments(x[from], y[from], x[to], y[to], col = colors, lwd = 4)
+
+    # Push each label away from the side it names, straight out of the triangle
     out_x <- y[to] - y[from]
     out_y <- x[from] - x[to]
     away <- 0.06 * max(input$a, y[3]) / sqrt(out_x^2 + out_y^2)
-    text((x[from] + x[to]) / 2 + away * out_x, (y[from] + y[to]) / 2 + away * out_y, c("a", "b", "c"))
+    text(
+      (x[from] + x[to]) / 2 + away * out_x, (y[from] + y[to]) / 2 + away * out_y,
+      names(colors),
+      col = colors, font = 2
+    )
   })
 }
 

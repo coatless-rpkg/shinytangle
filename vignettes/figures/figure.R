@@ -14,3 +14,11 @@ figure <- function(name, caption, folder = "figures") {
     "<figcaption>", caption, "</figcaption></figure>"
   )
 }
+
+# A color as a chip, with its code
+swatch <- function(color) {
+  sprintf(
+    '<span style="display: inline-block; width: 1em; height: 1em; margin-right: 0.4em; border-radius: 3px; vertical-align: -0.15em; background: %s;"></span><code>%s</code>',
+    color, color
+  )
+}

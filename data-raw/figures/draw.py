@@ -19,9 +19,11 @@ KATEX = HERE.parents[1] / "inst" / "www" / "katex" / "fonts"
 
 PALETTES = {
     "light": dict(ink="#22304A", soft="#5B6B84", line="#C9D5E6", panel="#F3F6FB", page="#FFFFFF",
-                  blue="#1D5FC4", tint="#E3ECFA", coral="#C93B25", hot="#E8503A", glow="#FBE4DF"),
+                  blue="#1D5FC4", tint="#E3ECFA", coral="#C93B25", hot="#E8503A", glow="#FBE4DF",
+                  a="#0072B2", b="#A46313", c="#900562"),
     "dark": dict(ink="#E6ECF7", soft="#A9B7CF", line="#36486D", panel="#17233D", page="#1D2B49",
-                 blue="#7DB0FF", tint="#24395F", coral="#FF9380", hot="#FF7E67", glow="#4A2F38"),
+                 blue="#7DB0FF", tint="#24395F", coral="#FF9380", hot="#FF7E67", glow="#4A2F38",
+                 a="#6CB8EE", b="#C7A01E", c="#F66AA1"),
 }
 
 FACES = {
@@ -124,10 +126,10 @@ class Figure:
             x = box.right
         return boxes
 
-    def underline(self, x0, x1, y, width):
+    def underline(self, x0, x1, y, width, stroke="blue"):
         n = max(2, round((x1 - x0) / (width * 4.2)))
         dash = (x1 - x0) / (n + (n - 1) * 0.7)
-        self.body.append(f'<path d="M{num(x0)} {num(y)}H{num(x1)}" stroke="{self.c["blue"]}" stroke-width="{num(width)}" '
+        self.body.append(f'<path d="M{num(x0)} {num(y)}H{num(x1)}" stroke="{self.c[stroke]}" stroke-width="{num(width)}" '
                          f'stroke-dasharray="{dash:.2f} {dash * .7:.2f}"/>')
 
     # -- shapes -------------------------------------------------------------

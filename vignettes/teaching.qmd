@@ -79,6 +79,7 @@ server <- function(input, output, session) {
 
 - **Give each input a label.** `label = "Number of tosses"` is what a screen reader says. It does not show on the page.
 - **Say it in words as well.** A sentence that reads "be a surprise" reaches students who cannot see the color of the bars.
+- **Color with care.** A number in the color of its line is easy to find, if the color [works as text](numbers-and-words.html#pick-colors-that-work-as-text) and is not the only clue.
 - **Trust the keyboard.** Every number, word, and point can be reached with Tab and changed with the arrow keys.
 - **Test it on a phone.** Numbers and points can be dragged with a finger, and a larger font gives them more room.
 

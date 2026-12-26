@@ -170,11 +170,60 @@ server <- function(input, output, session) {
 
 `updateTangleChoiceInput()` and `updateTangleToggleInput()` do the same for words. All of the inputs also work inside modules, in `renderUI()`, and with bookmarking.
 
-## Match your page
+## Choose colors
 
-Inputs take their color from a Bootstrap 5 theme, dark mode included. To pick a color yourself, set one property in CSS:
+Inputs have the color of links in a Bootstrap 5 theme, dark mode included. Results have the color of the text around them, in bold. Readers learn quickly that a dashed, colored number is one they can change, so most pages need nothing else.
+
+A color helps when it ties a number to a picture. Give the number a `color`, and use the same one in the plot:
 
 ```{r}
 #| eval: false
-tags$style("body { --shinytangle-color: #b3261e; }")
+sides <- c(a = "#0072B2", b = "#A46313", c = "#900562")
+
+tangleNumericInput("b", 4, min = 1, max = 9, color = sides["b"])
+
+# In renderPlot(), with a side in each row
+segments(x0, y0, x1, y1, col = sides, lwd = 4)
+```
+
+`r figure("colors", "Each side has the color of its number. The whole app is the example <code>triangle</code>.")`
+
+All of the inputs have this argument, and so do `tangleOutput()` and `tanglePoint()`. It takes the colors that R knows, and those of CSS. A line on a plot from `tanglePoint()` takes the color of its number on its own.
+
+### Pick colors that work as text
+
+Text needs more contrast than a line or a bar does, at least 4.5 to 1. Most colors made for plots are too light: apart from black, only the blue in `palette.colors()` can be read well on white. The three below can, and readers with color blindness can tell them apart.
+
+| | On a white page | On a dark page |
+|---|---|---|
+| Blue | `r swatch("#0072B2")` | `r swatch("#6CB8EE")` |
+| Brown or gold | `r swatch("#A46313")` | `r swatch("#C7A01E")` |
+| Plum or pink | `r swatch("#900562")` | `r swatch("#F66AA1")` |
+
+If readers can switch your page to dark mode, give both colors:
+
+```{r}
+#| eval: false
+tangleNumericInput(
+  "b", 4, min = 1, max = 9,
+  color = "light-dark(#A46313, #C7A01E)"
+)
+```
+
+This one is CSS, so it works in the text and for points, and not in the plot itself.
+
+Do not leave it to color alone. The dashed line under an input and the bold of a result stay as they are, and a letter or a word can name each part of the plot, like the *a*, *b*, and *c* above.
+
+### Color a whole page
+
+To change all inputs, or all results, set a property in CSS. It works on any element around them, too.
+
+```{r}
+#| eval: false
+tags$style("
+  body {
+    --shinytangle-color: #900562;
+    --shinytangle-output-color: #0072B2;
+  }
+")
 ```
