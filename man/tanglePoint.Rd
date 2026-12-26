@@ -4,7 +4,7 @@
 \alias{tanglePoint}
 \title{Put a point on a plot that the reader can drag}
 \usage{
-tanglePoint(plot, x = NULL, y = NULL, label = NULL)
+tanglePoint(plot, x = NULL, y = NULL, label = NULL, color = NULL)
 }
 \arguments{
 \item{plot}{A \code{\link[shiny:plotOutput]{shiny::plotOutput()}}, or the result of \code{tanglePoint()}, to add
@@ -15,6 +15,9 @@ another handle.}
 
 \item{label}{Description for screen readers. By default, it is made from the
 labels of the numbers.}
+
+\item{color}{Color of the handle, as in \code{\link[=tangleNumericInput]{tangleNumericInput()}}. By default, it
+has the color of its number, or of both if they share one.}
 }
 \value{
 The plot with its handle, to place in the page or in \code{\link[=tangle]{tangle()}}.

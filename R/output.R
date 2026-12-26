@@ -8,6 +8,7 @@
 #' sentence does not flicker as a reader drags.
 #'
 #' @param outputId Name of the output. Fill it with `output$<outputId>`.
+#' @inheritParams tangleNumericInput
 #' @param expr Code that returns a single number or piece of text. `NULL` or a
 #'   failed [shiny::req()] shows a faint ellipsis until there is a result.
 #' @param digits Decimal places to show. By default, decimals are shown up to four
@@ -41,11 +42,12 @@
 #' if (interactive()) {
 #'   shinyApp(ui, server)
 #' }
-tangleOutput <- function(outputId) {
+tangleOutput <- function(outputId, color = NULL) {
   htmltools::attachDependencies(
     htmltools::tagAppendAttributes(
       shiny::textOutput(outputId, inline = TRUE),
-      class = "shinytangle-output"
+      class = "shinytangle-output",
+      style = color_style(color, "--shinytangle-output-color")
     ),
     tangle_dependency()
   )

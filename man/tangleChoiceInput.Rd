@@ -5,9 +5,22 @@
 \alias{tangleToggleInput}
 \title{Words the reader can change}
 \usage{
-tangleChoiceInput(inputId, choices, selected = NULL, label = NULL)
+tangleChoiceInput(
+  inputId,
+  choices,
+  selected = NULL,
+  label = NULL,
+  color = NULL
+)
 
-tangleToggleInput(inputId, on = "on", off = "off", value = FALSE, label = NULL)
+tangleToggleInput(
+  inputId,
+  on = "on",
+  off = "off",
+  value = FALSE,
+  label = NULL,
+  color = NULL
+)
 }
 \arguments{
 \item{inputId}{Name of the input. Read the value with \verb{input$<inputId>}.}
@@ -19,6 +32,11 @@ names and the server gets the values.}
 
 \item{label}{Description for screen readers, such as \code{"Kind of coin"}. It is
 not shown on the page.}
+
+\item{color}{A color as in a plot, such as \code{"steelblue"} or \code{"#4682B4"}, or one
+from CSS, such as \code{"var(--bs-danger)"}. By default, inputs have the color of
+links, and results that of the text around them. The guide
+\code{vignette("numbers-and-words")} helps to choose one.}
 
 \item{on, off}{Phrases to show when the value is \code{TRUE} and \code{FALSE}. An empty
 phrase, \code{""}, shows a gap to click: "The claim is ___ true."}

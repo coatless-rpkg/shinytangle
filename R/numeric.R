@@ -76,6 +76,10 @@
 #'   a `max`.
 #' @param label Description for screen readers, such as `"Number of flips"`.
 #'   It is not shown on the page. By default, it is made from `inputId`.
+#' @param color A color as in a plot, such as `"steelblue"` or `"#4682B4"`, or one
+#'   from CSS, such as `"var(--bs-danger)"`. By default, inputs have the color of
+#'   links, and results that of the text around them. The guide
+#'   `vignette("numbers-and-words")` helps to choose one.
 #'
 #' @return An HTML tag to place inside text, such as [shiny::p()].
 #' @seealso [updateTangleNumericInput()] to change it from the server,
@@ -101,7 +105,8 @@
 #' }
 tangleNumericInput <- function(inputId, value, min = NA, max = NA, step = NULL,
                                digits = NULL, prefix = "", suffix = "",
-                               format = NULL, sensitivity = 1, log = FALSE, label = NULL) {
+                               format = NULL, sensitivity = 1, log = FALSE, label = NULL,
+                               color = NULL) {
   value <- check_number(value, "value")
   min <- check_limit(min, "min")
   max <- check_limit(max, "max")
@@ -132,6 +137,7 @@ tangleNumericInput <- function(inputId, value, min = NA, max = NA, step = NULL,
     htmltools::tags$span(
       id = inputId,
       class = "shinytangle-number",
+      style = color_style(color),
       role = "spinbutton",
       tabindex = "0",
       title = "Drag sideways, or click to type",

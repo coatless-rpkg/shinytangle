@@ -13,6 +13,9 @@ changes.
   drag. It changes inline numbers, and follows them.
 * `tangleNumericInput()` and `renderTangle()` gain `format`, for percentages,
   thousands separators, symbols such as 1.2k, or any R function.
+* Inputs, results, and points have a `color`, so that a number can match its line
+  in a plot. In CSS, `--shinytangle-color` and `--shinytangle-output-color` set
+  the colors of a whole page.
 * Every inline input has a `_before` value, such as `input$n_before`, with what
   it was when the latest change began.
 * `tangleChoiceInput()` and `tangleToggleInput()` add words that change when

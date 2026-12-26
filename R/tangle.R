@@ -250,6 +250,7 @@ repeat_piece <- function(piece, name) {
   as.character(htmltools::tag("shinytangle-echo", list(
     `data-for` = htmltools::tagGetAttribute(piece, "id"),
     class = paste0("shinytangle-echo-", kind),
+    style = htmltools::tagGetAttribute(piece, "style"),
     title = if (kind == "number") htmltools::tagGetAttribute(piece, "title"),
     text
   )))

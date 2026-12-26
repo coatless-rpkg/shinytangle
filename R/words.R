@@ -47,10 +47,10 @@
 #' if (interactive()) {
 #'   shinyApp(ui, server)
 #' }
-tangleChoiceInput <- function(inputId, choices, selected = NULL, label = NULL) {
+tangleChoiceInput <- function(inputId, choices, selected = NULL, label = NULL, color = NULL) {
   options <- as_options(choices)
   selected <- if (is.null(selected)) options$keys[[1]] else find_option(selected, options)
-  word_input(inputId, options, selected, label)
+  word_input(inputId, options, selected, label, color)
 }
 
 #' @rdname tangleChoiceInput
@@ -58,14 +58,15 @@ tangleChoiceInput <- function(inputId, choices, selected = NULL, label = NULL) {
 #'   phrase, `""`, shows a gap to click: "The claim is ___ true."
 #' @param value Whether to start with `on`.
 #' @export
-tangleToggleInput <- function(inputId, on = "on", off = "off", value = FALSE, label = NULL) {
+tangleToggleInput <- function(inputId, on = "on", off = "off", value = FALSE, label = NULL,
+                              color = NULL) {
   check_flag(value, "value")
   options <- list(
     keys = c("FALSE", "TRUE"),
     texts = tidy_text(c(check_string(off, "off"), check_string(on, "on"))),
     type = "logical"
   )
-  word_input(inputId, options, as.character(value), label)
+  word_input(inputId, options, as.character(value), label, color)
 }
 
 #' Change inline words from the server
@@ -137,7 +138,7 @@ updateTangleToggleInput <- function(session = shiny::getDefaultReactiveDomain(),
 
 # Every option is in the page from the start and all but one are hidden, so the
 # sentence reads correctly before any script has run.
-word_input <- function(inputId, options, selected, label) {
+word_input <- function(inputId, options, selected, label, color) {
   if (!is.null(label)) check_string(label, "label")
 
   restored <- shiny::restoreInput(id = inputId, default = selected)
@@ -158,6 +159,7 @@ word_input <- function(inputId, options, selected, label) {
     htmltools::tags$span(
       id = inputId,
       class = "shinytangle-word",
+      style = color_style(color),
       role = "button",
       tabindex = "0",
       title = "Click to change",

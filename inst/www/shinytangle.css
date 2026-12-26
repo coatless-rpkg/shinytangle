@@ -1,6 +1,7 @@
 /*
- * Colors follow a Bootstrap 5 theme, dark mode included. To choose your own,
- * set --shinytangle-color on any element around the text.
+ * Colors follow a Bootstrap 5 theme, dark mode included. To choose your own, set
+ * --shinytangle-color for inputs, or --shinytangle-output-color for results, on any
+ * element around them.
  */
 
 .shinytangle-number,
@@ -128,10 +129,19 @@
   font-variant-numeric: tabular-nums;
 }
 
+.shinytangle-editor:focus {
+  outline: 1px solid currentColor;
+}
+
 .shinytangle-output,
 .shinytangle-echo-output {
   font-weight: 600;
   font-variant-numeric: tabular-nums;
+}
+
+/* Without the weight of a class, so that Shiny can still turn an error red */
+:where(.shinytangle-output, .shinytangle-echo-output) {
+  color: var(--shinytangle-output-color, inherit);
 }
 
 .shinytangle-output:empty::before,

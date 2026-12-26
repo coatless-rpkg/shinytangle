@@ -5,7 +5,7 @@
 \alias{renderTangle}
 \title{Show a result inside a sentence}
 \usage{
-tangleOutput(outputId)
+tangleOutput(outputId, color = NULL)
 
 renderTangle(
   expr,
@@ -20,6 +20,11 @@ renderTangle(
 }
 \arguments{
 \item{outputId}{Name of the output. Fill it with \verb{output$<outputId>}.}
+
+\item{color}{A color as in a plot, such as \code{"steelblue"} or \code{"#4682B4"}, or one
+from CSS, such as \code{"var(--bs-danger)"}. By default, inputs have the color of
+links, and results that of the text around them. The guide
+\code{vignette("numbers-and-words")} helps to choose one.}
 
 \item{expr}{Code that returns a single number or piece of text. \code{NULL} or a
 failed \code{\link[shiny:req]{shiny::req()}} shows a faint ellipsis until there is a result.}

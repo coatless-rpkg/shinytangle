@@ -16,7 +16,8 @@ tangleNumericInput(
   format = NULL,
   sensitivity = 1,
   log = FALSE,
-  label = NULL
+  label = NULL,
+  color = NULL
 )
 }
 \arguments{
@@ -49,6 +50,11 @@ a \code{max}.}
 
 \item{label}{Description for screen readers, such as \code{"Number of flips"}.
 It is not shown on the page. By default, it is made from \code{inputId}.}
+
+\item{color}{A color as in a plot, such as \code{"steelblue"} or \code{"#4682B4"}, or one
+from CSS, such as \code{"var(--bs-danger)"}. By default, inputs have the color of
+links, and results that of the text around them. The guide
+\code{vignette("numbers-and-words")} helps to choose one.}
 }
 \value{
 An HTML tag to place inside text, such as \code{\link[shiny:p]{shiny::p()}}.

@@ -57,6 +57,35 @@ check_suffix <- function(x) {
   x
 }
 
+# A color as CSS. R comes first, so that one value gives the same color in the text
+# and in a plot: CSS has another "green", and no "gray50".
+check_color <- function(x) {
+  x <- check_string(x, "color")
+  rgba <- tryCatch(grDevices::col2rgb(x, alpha = TRUE), error = function(e) NULL)
+  if (!is.null(rgba)) {
+    hex <- sprintf("#%02X%02X%02X%02X", rgba[1], rgba[2], rgba[3], rgba[4])
+    return(sub("^(.{7})FF$", "\\1", hex))
+  }
+  only_css <- c(
+    "aqua", "crimson", "fuchsia", "indigo", "lime", "olive", "rebeccapurple",
+    "silver", "teal", "currentcolor"
+  )
+  if (!tolower(x) %in% only_css && !grepl("^[A-Za-z-]+\\([^;{}]+\\)$", x)) {
+    stop(
+      "`color` must be a color from R or CSS, such as \"steelblue\", \"#4682B4\", ",
+      "or \"var(--bs-danger)\", not \"", x, "\".",
+      call. = FALSE
+    )
+  }
+  x
+}
+
+# The stylesheet takes colors from properties. Set on one element, they are for that
+# one, and the red of an error still wins.
+color_style <- function(color, property = "--shinytangle-color") {
+  if (!is.null(color)) paste0(property, ": ", check_color(color))
+}
+
 check_session <- function(session) {
   if (is.null(session) || is.character(session)) {
     stop(

@@ -503,6 +503,7 @@
     const digitsOnly = state.min >= 0 && !state.labels.size && state.format !== "si";
     editor.inputMode = digitsOnly ? "decimal" : "text";
     editor.setAttribute("aria-label", el.getAttribute("aria-label") || el.title);
+    editor.style.color = getComputedStyle(el).color;
 
     function show(text) {
       editor.value = text;
@@ -763,6 +764,7 @@
   // value of its own, so the text and the plot can never disagree.
 
   const AXES = "shinytangle:axes";
+  const COLOR = "--shinytangle-color";
   // Where the axes are, as Shiny describes it, by the id of the plot. When
   // renderUI() replaces a plot, Shiny can show the last picture again without
   // another event.
@@ -826,6 +828,7 @@
       const signal = (point.controller = new AbortController()).signal;
       point.names = ["x", "y"].filter(function (name) { return name in point.dataset; });
       point.plot = point.parentElement.querySelector(".shiny-plot-output");
+      if (point.color === undefined) point.color = point.style.getPropertyValue(COLOR);
 
       function place() { point.place(); }
       point.plot.addEventListener(AXES, place, { signal });
@@ -883,6 +886,11 @@
           point.style[size] = toStyle(Math.abs(along.pixels[1] - along.pixels[0]) * point.scale);
         }
       });
+
+      // The color of its numbers, unless they differ or it has one of its own
+      const colors = numbers.map(function (el) { return el.style.getPropertyValue(COLOR); });
+      const shared = colors.every(function (color) { return color === colors[0]; }) ? colors[0] : "";
+      point.style.setProperty(COLOR, point.color || shared);
 
       const texts = numbers.map(function (el) { return el.textContent; });
       const labels = numbers.map(function (el) { return el.getAttribute("aria-label"); });

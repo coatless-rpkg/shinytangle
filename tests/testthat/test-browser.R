@@ -723,3 +723,48 @@ test_that("the up arrow goes up on an axis that is upside down", {
   limits <- app$get_js("['aria-valuemin', 'aria-valuemax', 'aria-orientation'].map(a => document.getElementById('point3').getAttribute(a))")
   expect_equal(unlist(limits), c("0", "50000", "vertical"))
 })
+
+# Colors ----------------------------------------------------------------------
+
+color_at <- function(app, css) {
+  app$get_js(sprintf("getComputedStyle(document.querySelector('%s')).color", css))
+}
+rust <- "rgb(183, 75, 33)"
+plum <- "rgb(95, 5, 91)"
+
+test_that("a number has its color in a repeat, while typing, and on a plot", {
+  app <- start_app("colors")
+  expect_equal(color_at(app, "#low"), rust)
+  expect_equal(color_at(app, "shinytangle-echo[data-for=low]"), rust)
+
+  app$run_js("document.querySelector('shinytangle-echo[data-for=low]').id = 'echo'")
+  for (id in c("low", "echo")) {
+    click(app, id)
+    expect_equal(color_at(app, ".shinytangle-editor"), rust)
+    expect_equal(app$get_js("getComputedStyle(document.activeElement).outlineColor"), rust)
+    press(app, "Escape")
+  }
+
+  # A line has the color of its number. A point between two colors has neither,
+  # and one with a color of its own keeps that.
+  expect_equal(color_at(app, "shinytangle-point[data-x=low]:not([data-y])"), rust)
+  expect_equal(color_at(app, "shinytangle-point[data-x=low][data-y=high]"), "rgb(29, 95, 196)")
+  expect_equal(color_at(app, "shinytangle-point[data-x=high]"), plum)
+})
+
+test_that("a page can color all of its inputs, and all of its results", {
+  app <- start_app("colors")
+  expect_equal(color_at(app, "#plain"), color_at(app, "body"))
+  expect_equal(color_at(app, "#width"), plum)
+
+  app$run_js("document.body.style.cssText = '--shinytangle-color: rgb(4, 5, 6); --shinytangle-output-color: rgb(1, 2, 3)'")
+  expect_equal(color_at(app, "#plain"), "rgb(1, 2, 3)")
+  expect_equal(color_at(app, "shinytangle-point[data-x=low][data-y=high]"), "rgb(4, 5, 6)")
+  expect_equal(color_at(app, "#width"), plum)
+  expect_equal(color_at(app, "#low"), rust)
+})
+
+test_that("an error is red in a result with a color", {
+  app <- start_app("colors")
+  expect_equal(color_at(app, "#broken"), "rgb(255, 0, 0)")
+})

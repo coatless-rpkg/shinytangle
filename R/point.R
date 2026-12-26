@@ -32,6 +32,8 @@
 #'   [tangleNumericInput()], or the input itself.
 #' @param label Description for screen readers. By default, it is made from the
 #'   labels of the numbers.
+#' @param color Color of the handle, as in [tangleNumericInput()]. By default, it
+#'   has the color of its number, or of both if they share one.
 #'
 #' @return The plot with its handle, to place in the page or in [tangle()].
 #' @seealso [tangleNumericInput()]
@@ -58,7 +60,7 @@
 #' if (interactive()) {
 #'   shinyApp(ui, server)
 #' }
-tanglePoint <- function(plot, x = NULL, y = NULL, label = NULL) {
+tanglePoint <- function(plot, x = NULL, y = NULL, label = NULL, color = NULL) {
   if (!is_html(plot) || !grepl("shiny-plot-output", as.character(plot), fixed = TRUE)) {
     stop("`plot` must be a `plotOutput()`.", call. = FALSE)
   }
@@ -69,6 +71,7 @@ tanglePoint <- function(plot, x = NULL, y = NULL, label = NULL) {
     `data-x` = number_id(x, "x"),
     `data-y` = number_id(y, "y"),
     `data-label` = if (!is.null(label)) check_string(label, "label"),
+    style = color_style(color),
     role = "slider",
     `aria-orientation` = if (is.null(x)) "vertical",
     tabindex = "0",
