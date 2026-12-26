@@ -1,6 +1,30 @@
 url: https://r-pkg.thecoatlessprofessor.com/shinytangle/
 template:
   bootstrap: 5
+  light-switch: true
+  bslib:
+    brand: pkgdown/_brand.yml
+
+navbar:
+  structure:
+    left: [intro, articles, reference, news]
+    right: [search, github, lightswitch]
+  components:
+    intro:
+      text: Get started
+      href: articles/getting-started.html
+
+articles:
+  - title: Get started
+    navbar: ~
+    contents:
+      - getting-started
+  - title: Guides
+    navbar: ~
+    contents:
+      - numbers-and-words
+      - equations-and-plots
+      - teaching
 
 reference:
   - title: Write interactive text

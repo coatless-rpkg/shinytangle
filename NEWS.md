@@ -22,6 +22,9 @@ changes.
 * `tangleNumericInput()` gains `digits`, `prefix`, `suffix`, `log`, and `label`.
   `renderTangle()` gains `digits`, `prefix`, and `suffix`. A pair of suffixes,
   such as `c(" cookie", " cookies")`, agrees with the number.
+* Four guides with annotated figures: `vignette("getting-started")`,
+  `vignette("numbers-and-words")`, `vignette("equations-and-plots")`, and
+  `vignette("teaching")`.
 
 ## Changed
 

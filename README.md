@@ -1,7 +1,7 @@
 
 <!-- README.md is generated from README.Rmd. Please edit that file -->
 
-# shinytangle
+# shinytangle <a href="https://github.com/coatless-rpkg/shinytangle"><picture><source media="(prefers-color-scheme: dark)" srcset="man/figures/logo-dark.svg"><img src="man/figures/logo.svg" align="right" width="170" alt="The logo of shinytangle. One thread starts as a loose knot, becomes the dashed underline of the word tangle, and rises into a curve with a handle to drag at its top."/></picture></a>
 
 <!-- badges: start -->
 
@@ -183,6 +183,21 @@ Some details that matter in a classroom:
   own, set `--shinytangle-color` in CSS.
 - Each input has an update function, and all of them work in modules, in
   `renderUI()`, and with bookmarking.
+
+## Guides
+
+- `vignette("getting-started", package = "shinytangle")` starts from one
+  number in one sentence.
+- `vignette("numbers-and-words", package = "shinytangle")` covers
+  limits, units, formats, words, and results.
+- `vignette("equations-and-plots", package = "shinytangle")` covers
+  equations, points to drag, and before-and-after pictures.
+- `vignette("teaching", package = "shinytangle")` has advice on what to
+  make interactive, and something to try in each example.
+
+`install_github()` leaves the guides out unless you add
+`build_vignettes = TRUE`, which needs [Quarto](https://quarto.org) and
+its R package.
 
 ## Examples
 

@@ -9,8 +9,9 @@ Description: Write a sentence and let the reader change it. Provides inline
     inputs for 'shiny' applications that sit inside running text: numbers to
     drag, words to click through, and phrases to switch, along with inline
     outputs that update to match. They can also go inside equations, which are
-    typeset with 'KaTeX', and numbers can be tied to a point on a plot. Inspired by the 'Tangle' library for explorable
-    explanations by Bret Victor.
+    typeset with 'KaTeX', and numbers can be tied to a point on a plot.
+    Inspired by the 'Tangle' library for explorable explanations by Bret
+    Victor.
 License: AGPL (>= 3)
 URL: https://github.com/coatless-rpkg/shinytangle, https://r-pkg.thecoatlessprofessor.com/shinytangle/
 BugReports: https://github.com/coatless-rpkg/shinytangle/issues
@@ -24,9 +25,13 @@ Imports:
     utils
 Suggests: 
     chromote,
+    quarto (>= 1.5.1),
     shinytest2,
     testthat (>= 3.0.0),
     withr
+VignetteBuilder: 
+    quarto
+Config/Needs/website: brand.yml
 Config/testthat/edition: 3
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
