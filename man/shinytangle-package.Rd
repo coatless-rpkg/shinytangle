@@ -6,6 +6,8 @@
 \alias{shinytangle-package}
 \title{shinytangle: Tangle-Style Inline Inputs for 'shiny' Explanations}
 \description{
+\if{html}{\figure{logo.svg}{options: style='float: right' alt='logo' width='120'}}
+
 Write a sentence and let the reader change it. Provides inline inputs for 'shiny' applications that sit inside running text: numbers to drag, words to click through, and phrases to switch, along with inline outputs that update to match. They can also go inside equations, which are typeset with 'KaTeX', and numbers can be tied to a point on a plot. Inspired by the 'Tangle' library for explorable explanations by Bret Victor.
 }
 \seealso{
