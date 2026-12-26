@@ -12,6 +12,7 @@
   text-decoration-style: dashed;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.25em;
+  text-underline-offset: clamp(0.05em, (1lh - 1em) / 2, 0.25em); /* closer in tight text */
   -webkit-touch-callout: none;
 }
 
@@ -40,18 +41,24 @@
   content: "\2003";
 }
 
-/* A pair of arrows under the number shows which way it can go */
-.shinytangle-number {
-  position: relative;
-}
-
+/*
+ * A pair of arrows under the number shows which way it can go. They hang from the
+ * baseline, as the underline does, because every font puts that at a height of its
+ * own. `top` is halfway between the underline and the next line of text, and in
+ * tight text the arrows are smaller. The margins keep them from taking up room.
+ */
 .shinytangle-number::before,
 .shinytangle-number::after {
   content: "";
-  position: absolute;
-  top: calc(50% + 0.75em); /* just below the underline at any line height */
-  width: 0.3em;
+  display: inline-block;
+  position: relative;
+  top: 0.6em;
+  top: min(0.6em, 0.75lh - 0.6em);
   height: 0.4em;
+  height: clamp(0.2em, (1lh - 0.9em) / 2, 0.4em);
+  margin: -0.4em -0.45em 0;
+  padding: 0 0.45em;
+  transform: translateY(50%);
   background: currentColor;
   opacity: 0;
   pointer-events: none;
@@ -59,18 +66,29 @@
 }
 
 .shinytangle-number::before {
-  right: calc(50% + 0.15em);
-  clip-path: polygon(100% 0, 0 50%, 100% 100%);
+  inset-inline-start: 50%;
+  clip-path: polygon(33% 0, 0 50%, 33% 100%);
 }
 
 .shinytangle-number::after {
-  left: calc(50% + 0.15em);
-  clip-path: polygon(0 0, 100% 50%, 0 100%);
+  inset-inline-end: 50%;
+  clip-path: polygon(67% 0, 100% 50%, 67% 100%);
 }
 
 .shinytangle-number:is(:hover, :focus-visible, .shinytangle-dragging)::before,
 .shinytangle-number:is(:hover, :focus-visible, .shinytangle-dragging)::after {
   opacity: 0.8;
+}
+
+/* A focus ring takes over from the underline, and has the arrows inside it */
+.shinytangle-number:focus-visible {
+  text-decoration-color: transparent;
+}
+
+.shinytangle-number:focus-visible::before,
+.shinytangle-number:focus-visible::after {
+  top: 0.25em;
+  top: calc(0.25lh - 0.17em + 1px);
 }
 
 .shinytangle-number.shinytangle-at-min::before,

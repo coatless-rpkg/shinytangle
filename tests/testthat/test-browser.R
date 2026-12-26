@@ -143,6 +143,92 @@ test_that("scrolling past a number leaves it alone", {
   expect_equal(app$get_value(input = "ten"), 5)
 })
 
+# Where things are around the number `ten`, in pixels below its baseline: its arrows,
+# its underline, its focus ring, and the tallest letters that can stand on the next
+# line. An element with the style of the arrows shows where they are.
+around_number <- function(app) {
+  app$get_js("(() => {
+    const el = document.getElementById('ten'), arrow = getComputedStyle(el, '::before');
+    const twin = document.createElement('i'), base = document.createElement('i');
+    for (const name of arrow) twin.style.setProperty(name, arrow.getPropertyValue(name));
+    base.style.display = 'inline-block';
+    el.prepend(twin, base);
+    const box = twin.getBoundingClientRect(), baseline = base.getBoundingClientRect().bottom;
+    twin.remove(); base.remove();
+    const text = getComputedStyle(el), px = parseFloat, digits = document.createRange();
+    const pen = document.createElement('canvas').getContext('2d');
+    pen.font = [text.fontWeight, text.fontSize, text.fontFamily].join(' ');
+    digits.selectNodeContents(el);
+    return {
+      top: box.top - baseline, bottom: box.bottom - baseline,
+      underline: px(text.textUnderlineOffset) + px(text.textDecorationThickness),
+      ring: el.getBoundingClientRect().bottom - baseline + px(text.outlineOffset),
+      letters: px(text.lineHeight) - pen.measureText('bdfhkl').actualBoundingBoxAscent,
+      added: el.getBoundingClientRect().width - digits.getBoundingClientRect().width
+    };
+  })()")
+}
+
+# Text and headings in Bootstrap 3 and 5, large text, and an airy page, in a common
+# font and in one that has its baseline a tenth of its size higher up in the line
+in_many_settings <- function(app, check) {
+  app$run_js("
+    const high = document.createElement('style');
+    high.textContent = '@font-face { font-family: high; src: local(\\'Liberation Sans\\'), local(\\'Arial\\');' +
+      ' ascent-override: 73%; descent-override: 27%; line-gap-override: 0%; }';
+    document.head.append(high);
+  ")
+  sizes <- list(
+    c(14, 1.428), c(24, 1.1), c(16, 1.5), c(16, 1.2), c(28, 1.2), c(28, 1.3), c(44, 1.42), c(16, 1.7)
+  )
+  for (font in c("sans-serif", "high")) {
+    for (size in sizes) {
+      app$run_js(sprintf(
+        "document.getElementById('ten').closest('p').style.font = '%spx/%s %s'", size[1], size[2], font
+      ))
+      check(around_number(app), sprintf("in %s px %s text, %s apart", size[1], font, size[2]))
+    }
+  }
+}
+
+arrow_opacity <- function(app) {
+  Sys.sleep(0.3) # longer than they take to fade
+  as.numeric(unlist(app$get_js(
+    "['::before', '::after'].map((x) => getComputedStyle(document.getElementById('ten'), x).opacity)"
+  )))
+}
+
+test_that("the arrows under a number fit between its underline and the next line", {
+  app <- start_app()
+  at <- middle(app, "ten")
+  mouse(app, "mouseMoved", at[1], at[2])
+  expect_equal(arrow_opacity(app), c(0.8, 0.8))
+
+  # With half a pixel to spare, or rounding could still make them touch
+  in_many_settings(app, function(at, where) {
+    expect_gt(at$top - at$underline, 0.5, label = paste("room above the arrows", where))
+    expect_gt(at$letters - at$bottom, 0.5, label = paste("room below the arrows", where))
+    expect_gt(at$bottom - at$top, 3, label = paste("height of the arrows", where))
+    expect_equal(at$added, 0, label = paste("width the arrows add", where))
+  })
+})
+
+test_that("the arrows fit inside the focus ring, and show where a limit is", {
+  app <- start_app()
+  press(app, "Tab")
+  app$run_js("document.getElementById('ten').focus()")
+  expect_true(app$get_js("document.getElementById('ten').matches(':focus-visible:not(:hover)')"))
+  expect_equal(arrow_opacity(app), c(0.8, 0.8))
+
+  in_many_settings(app, function(at, where) {
+    expect_gt(at$top, 0.5, label = paste("room below the digits", where))
+    expect_gt(at$ring - at$bottom, 0.5, label = paste("room above the ring", where))
+  })
+
+  press(app, "End")
+  expect_equal(arrow_opacity(app), c(0.8, 0))
+})
+
 test_that("a number leaves no gap in a paragraph that starts with an indent", {
   app <- start_app()
   gap <- app$get_js("(() => {
