@@ -1,0 +1,250 @@
+/*
+ * Colors follow a Bootstrap 5 theme, dark mode included. To choose your own,
+ * set --shinytangle-color on any element around the text.
+ */
+
+.shinytangle-number,
+.shinytangle-word,
+.shinytangle-echo-number,
+.shinytangle-echo-word {
+  color: var(--shinytangle-color, var(--bs-link-color, #1d5fc4));
+  text-decoration-line: underline; /* Safari ignores the combined shorthand */
+  text-decoration-style: dashed;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  -webkit-touch-callout: none;
+}
+
+/*
+ * Sideways swipes drag the number and vertical ones still scroll the page.
+ * Browsers ignore touch-action on inline elements, hence inline-block.
+ */
+.shinytangle-number,
+.shinytangle-echo-number {
+  display: inline-block;
+  cursor: ew-resize;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  touch-action: pan-y;
+}
+
+.shinytangle-word,
+.shinytangle-echo-word {
+  cursor: pointer;
+}
+
+/* An empty phrase is a gap to click, like a blank on a worksheet */
+.shinytangle-word > :empty::before,
+.shinytangle-echo-word:empty::before {
+  content: "\2003";
+}
+
+/* A pair of arrows under the number shows which way it can go */
+.shinytangle-number {
+  position: relative;
+}
+
+.shinytangle-number::before,
+.shinytangle-number::after {
+  content: "";
+  position: absolute;
+  top: calc(50% + 0.75em); /* just below the underline at any line height */
+  width: 0.3em;
+  height: 0.4em;
+  background: currentColor;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s;
+}
+
+.shinytangle-number::before {
+  right: calc(50% + 0.15em);
+  clip-path: polygon(100% 0, 0 50%, 100% 100%);
+}
+
+.shinytangle-number::after {
+  left: calc(50% + 0.15em);
+  clip-path: polygon(0 0, 100% 50%, 0 100%);
+}
+
+.shinytangle-number:is(:hover, :focus-visible, .shinytangle-dragging)::before,
+.shinytangle-number:is(:hover, :focus-visible, .shinytangle-dragging)::after {
+  opacity: 0.8;
+}
+
+.shinytangle-number.shinytangle-at-min::before,
+.shinytangle-number.shinytangle-at-max::after {
+  opacity: 0 !important;
+}
+
+.shinytangle-number:hover,
+.shinytangle-word:hover,
+.shinytangle-echo-number:hover,
+.shinytangle-echo-word:hover,
+.shinytangle-dragging {
+  text-decoration-style: solid;
+}
+
+.shinytangle-number:focus-visible,
+.shinytangle-word:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.shinytangle-number[hidden],
+.shinytangle-echo-number[hidden],
+.shinytangle-word > [hidden] {
+  display: none;
+}
+
+.shinytangle-editor {
+  box-sizing: content-box;
+  padding: 0 0.2em;
+  border: 1px solid currentColor;
+  border-radius: 3px;
+  background: transparent;
+  color: var(--shinytangle-color, var(--bs-link-color, #1d5fc4));
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.shinytangle-output,
+.shinytangle-echo-output {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.shinytangle-output:empty::before,
+.shinytangle-echo-output:empty::before {
+  content: "\2026"; /* ellipsis, so a sentence never has a hole in it */
+  opacity: 0.5;
+}
+
+/* A point on a plot. The part to press is larger than the dot. */
+.shinytangle-plot {
+  position: relative;
+}
+
+span.shinytangle-plot {
+  display: inline-block;
+}
+
+/* The frame has the size that the plot asked for */
+div.shinytangle-plot > .shiny-plot-output {
+  width: 100% !important;
+  height: 100% !important;
+}
+
+shinytangle-point {
+  position: absolute;
+  box-sizing: border-box;
+  width: 32px;
+  height: 32px;
+  margin: -16px 0 0 -16px;
+  border-radius: 50%;
+  color: var(--shinytangle-color, var(--bs-link-color, #1d5fc4));
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+shinytangle-point::before {
+  content: "";
+  position: absolute;
+  top: calc(50% - 7px);
+  left: calc(50% - 7px);
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 2px #fff, 0 1px 5px 2px rgb(0 0 0 / 35%);
+}
+
+/* A soft ring says that the dot can be held */
+shinytangle-point::after {
+  content: "";
+  position: absolute;
+  top: calc(50% - 16px);
+  left: calc(50% - 16px);
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.15;
+  transition: opacity 0.15s;
+}
+
+shinytangle-point:is(:hover, .shinytangle-dragging)::after {
+  opacity: 0.3;
+}
+
+shinytangle-point.shinytangle-dragging {
+  cursor: grabbing;
+}
+
+/* With one number, it is a line across the plot */
+shinytangle-point:not([data-y]) {
+  margin: 0 0 0 -16px;
+  border-radius: 0;
+  background: linear-gradient(currentColor, currentColor) center / 2px 100% no-repeat;
+  cursor: ew-resize;
+  touch-action: pan-y;
+}
+
+shinytangle-point:not([data-x]) {
+  margin: -16px 0 0;
+  border-radius: 0;
+  background: linear-gradient(currentColor, currentColor) center / 100% 2px no-repeat;
+  cursor: ns-resize;
+}
+
+shinytangle-point:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 0;
+}
+
+shinytangle-point[hidden] {
+  display: none;
+}
+
+/* The value from before the latest change, which only the server needs */
+.shinytangle-before {
+  display: none;
+}
+
+/* Equations */
+shinytangle-math[data-display] {
+  display: block;
+  overflow: auto hidden; /* a long equation scrolls on its own on a phone */
+  padding: 0.3em 0; /* leaves room for the outline of a focused number */
+}
+
+.shinytangle-live .katex-display {
+  margin: 0.7em 0;
+}
+
+/*
+ * Root signs and fraction bars are drawn on top of their contents, where they
+ * would catch the drag meant for a number.
+ */
+.shinytangle-live .katex * {
+  pointer-events: none;
+}
+
+.shinytangle-live .katex [data-shinytangle-slot] * {
+  pointer-events: auto;
+}
+
+/* There is no room for arrows between the two halves of a fraction */
+.katex .shinytangle-number,
+.katex .shinytangle-echo-number {
+  text-underline-offset: 0.13em;
+}
+
+.katex .shinytangle-number::before,
+.katex .shinytangle-number::after {
+  display: none;
+}

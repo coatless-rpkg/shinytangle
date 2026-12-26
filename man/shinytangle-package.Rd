@@ -4,9 +4,9 @@
 \name{shinytangle-package}
 \alias{shinytangle}
 \alias{shinytangle-package}
-\title{shinytangle: Interactive Inline TangleJS Style Elements for Shiny Applications}
+\title{shinytangle: Tangle-Style Inline Inputs for 'shiny' Explanations}
 \description{
-Provides a set of functions for creating inline numeric inputs and outputs in Shiny applications with drag-to-change functionality inspired by Tangle.js.
+Write a sentence and let the reader change it. Provides inline inputs for 'shiny' applications that sit inside running text: numbers to drag, words to click through, and phrases to switch, along with inline outputs that update to match. They can also go inside equations, which are typeset with 'KaTeX', and numbers can be tied to a point on a plot. Inspired by the 'Tangle' library for explorable explanations by Bret Victor.
 }
 \seealso{
 Useful links:
@@ -19,6 +19,16 @@ Useful links:
 }
 \author{
 \strong{Maintainer}: James Joseph Balamuta \email{james.balamuta@gmail.com}
+
+Authors:
+\itemize{
+  \item James Joseph Balamuta \email{james.balamuta@gmail.com}
+}
+
+Other contributors:
+\itemize{
+  \item Khan Academy and other contributors (KaTeX library in inst/www/katex, under the MIT license) [contributor, copyright holder]
+}
 
 }
 \keyword{internal}
