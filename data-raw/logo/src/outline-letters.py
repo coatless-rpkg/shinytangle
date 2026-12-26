@@ -1,29 +1,47 @@
 """Turn the wordmark into outlines, so that no logo needs a font.
 
-    python3 src/outline-letters.py fraunces-latin-700-normal.woff2
+    python3 src/outline-letters.py newsreader-latin-standard-normal.woff2 newsreader-latin-standard-italic.woff2
 
-The face is Fraunces Bold (SIL Open Font License 1.1), from the @fontsource/fraunces
-package. Needs fonttools and brotli. gen-logos.py reads the letters.json it writes.
+The face is Newsreader (SIL Open Font License 1.1) at weight 600 and its largest optical
+size, from the @fontsource-variable/newsreader package. "tangle" is in italics, the way
+mathematics sets what can vary. Needs fonttools, brotli and uharfbuzz. gen-logos.py reads
+the letters.json it writes.
 """
 
+import io
 import json
 import sys
 from pathlib import Path
 
-from fontTools.pens.svgPathPen import SVGPathPen
+import uharfbuzz as hb
 from fontTools.ttLib import TTFont
 
-font = TTFont(sys.argv[1])
-glyphs, names, widths = font.getGlyphSet(), font.getBestCmap(), font["hmtx"]
 words = {}
-for word in ("shiny", "tangle"):
+for word, file in zip(("shiny", "tangle"), sys.argv[1:3]):
+    font = TTFont(file)
+    font.flavor = None
+    plain = io.BytesIO()
+    font.save(plain)
+    face = hb.Face(plain.getvalue())
+    shaper = hb.Font(face)
+    shaper.set_variations({"wght": 600, "opsz": 72})
+    text = hb.Buffer()
+    text.add_str(word)
+    text.guess_segment_properties()
+    hb.shape(shaper, text)
     x, letters = 0, []
-    for ch in word:
-        pen = SVGPathPen(glyphs, ntos=lambda v: f"{v:g}")
-        glyphs[names[ord(ch)]].draw(pen)
-        letters.append([x, pen.getCommands()])
-        x += widths[names[ord(ch)]][0]
+    for glyph, place in zip(text.glyph_infos, text.glyph_positions):
+        d = []
+        pen = hb.DrawFuncs()
+        pen.set_move_to_func(lambda a, b, _: d.append(f"M{a:.0f} {b:.0f}"))
+        pen.set_line_to_func(lambda a, b, _: d.append(f"L{a:.0f} {b:.0f}"))
+        pen.set_quadratic_to_func(lambda a, b, x1, y1, _: d.append(f"Q{a:.0f} {b:.0f} {x1:.0f} {y1:.0f}"))
+        pen.set_cubic_to_func(lambda a, b, c, e, x1, y1, _: d.append(f"C{a:.0f} {b:.0f} {c:.0f} {e:.0f} {x1:.0f} {y1:.0f}"))
+        pen.set_close_path_func(lambda _: d.append("Z"))
+        shaper.draw_glyph(glyph.codepoint, pen, None)
+        letters.append([x + place.x_offset, "".join(d)])
+        x += place.x_advance
     words[word] = {"width": x, "letters": letters}
 out = Path(__file__).parent / "letters.json"
-out.write_text(json.dumps({"unitsPerEm": font["head"].unitsPerEm, "words": words}, indent=1) + "\n", "utf-8")
+out.write_text(json.dumps({"unitsPerEm": face.upem, "words": words}, indent=1) + "\n", "utf-8")
 print("wrote", out.name, {w: v["width"] for w, v in words.items()})

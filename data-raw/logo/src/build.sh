@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Rebuild the shinytangle logos: SVGs and PNGs. Needs python3 and rsvg-convert.
+# Rebuild the shinytangle logos: SVGs, PNGs and the icon. Needs python3 and rsvg-convert.
 #   bash src/build.sh
 set -euo pipefail
 cd "$(dirname "$0")/.."

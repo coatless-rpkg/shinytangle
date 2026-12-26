@@ -29,9 +29,9 @@ typography:
       source: google
       weight: [400, 500, 600, 700]
       style: normal
-    - family: Fraunces
+    - family: Newsreader
       source: google
-      weight: [600, 700]
+      weight: [500, 600]
       style: normal
     - family: JetBrains Mono
       source: google
@@ -41,8 +41,8 @@ typography:
     family: Figtree
     line-height: 1.65
   headings:
-    family: Fraunces
-    weight: 700
+    family: Newsreader
+    weight: 600
     line-height: 1.2
     color: ink
   monospace: JetBrains Mono

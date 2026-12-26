@@ -12,7 +12,7 @@ knitr::opts_chunk$set(
 )
 ```
 
-# shinytangle <a href="https://github.com/coatless-rpkg/shinytangle"><picture><source media="(prefers-color-scheme: dark)" srcset="man/figures/logo-dark.svg"><img src="man/figures/logo.svg" align="right" width="170" alt="The logo of shinytangle. One thread starts as a loose knot, becomes the dashed underline of the word tangle, and rises into a curve with a handle to drag at its top."/></picture></a>
+# shinytangle <a href="https://github.com/coatless-rpkg/shinytangle"><picture><source media="(prefers-color-scheme: dark)" srcset="man/figures/logo-dark.svg"><img src="man/figures/logo.svg" align="right" width="170" alt="The logo of shinytangle. Seven tangled strands, one of them coral, settle into a single curve with a handle to drag at its top."/></picture></a>
 
 <!-- badges: start -->
 [![R-CMD-check](https://github.com/coatless-rpkg/shinytangle/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/coatless-rpkg/shinytangle/actions/workflows/R-CMD-check.yaml)
