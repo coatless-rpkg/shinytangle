@@ -143,6 +143,17 @@ test_that("scrolling past a number leaves it alone", {
   expect_equal(app$get_value(input = "ten"), 5)
 })
 
+test_that("a number leaves no gap in a paragraph that starts with an indent", {
+  app <- start_app()
+  gap <- app$get_js("(() => {
+    const el = document.getElementById('ten'), digits = document.createRange();
+    el.closest('p').style.textIndent = '2em';
+    digits.selectNodeContents(el);
+    return digits.getBoundingClientRect().left - el.getBoundingClientRect().left;
+  })()")
+  expect_equal(gap, 0)
+})
+
 test_that("a finger can drag a number sideways and scroll past it", {
   app <- start_app()
   swipe(app, "ten", across = 28, down = 0)

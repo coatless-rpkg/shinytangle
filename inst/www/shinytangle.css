@@ -22,6 +22,7 @@
 .shinytangle-number,
 .shinytangle-echo-number {
   display: inline-block;
+  text-indent: 0; /* that of a paragraph is only for its first line */
   cursor: ew-resize;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
