@@ -1,0 +1,256 @@
+// The light side comes from _brand.yml. This file adds the dark side and the
+// parts that a brand file cannot describe.
+
+:root {
+  --st-line: #c9d5e6;
+  --st-code-bg: #{$brand-mist};
+}
+
+[data-bs-theme="dark"] {
+  --st-line: #36486d;
+  --st-code-bg: #{$brand-deep};
+  --bs-body-bg: #{$brand-night};
+  --bs-body-color: #e6ecf7;
+  --bs-secondary-color: #a9b7cf;
+  --bs-tertiary-bg: #{$brand-deep};
+  --bs-border-color: #36486d;
+  --bs-heading-color: #ffffff;
+  --bs-link-color: #{$brand-light-blue};
+  --bs-link-color-rgb: 125, 176, 255;
+  --bs-link-hover-color: #accdff;
+  --bs-link-hover-color-rgb: 172, 205, 255;
+  --bs-code-color: #e6ecf7;
+}
+
+body {
+  font-size: 1.0625rem;
+}
+
+// Headings
+h1, h2, h3, h4 {
+  letter-spacing: -0.015em;
+}
+
+h1 {
+  font-size: clamp(2rem, calc(1.4rem + 1.6vw), 2.6rem);
+}
+
+h2 {
+  margin-top: 3rem;
+  font-size: 1.85rem;
+}
+
+h3 {
+  margin-top: 2.2rem;
+  font-size: 1.35rem;
+}
+
+// The bar at the top takes the blue of the thread in the logo.
+.navbar {
+  --bs-navbar-padding-y: 0.7rem;
+  --bs-navbar-color: #{rgba(white, 0.92)};
+  --bs-navbar-hover-color: white;
+  --bs-navbar-active-color: white;
+  --bs-navbar-brand-color: white;
+  --bs-navbar-brand-hover-color: white;
+  background: $brand-blue;
+  font-weight: 500;
+
+  .navbar-brand {
+    font-weight: 800;
+    letter-spacing: -0.015em;
+  }
+
+  .nav-item > .nav-link {
+    border-radius: 8px;
+  }
+
+  .nav-item.active > .nav-link {
+    background: rgba(white, 0.18);
+  }
+
+  .nav-text,
+  .text-muted {
+    color: rgba(white, 0.8) !important;
+  }
+
+  .navbar-toggler {
+    border-color: rgba(white, 0.6);
+  }
+
+  .navbar-toggler-icon {
+    background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3e%3cpath stroke='white' stroke-linecap='round' stroke-width='2.5' d='M4 7h22M4 15h22M4 23h22'/%3e%3c/svg%3e");
+  }
+
+  input[type="search"] {
+    color-scheme: dark;
+    color: white;
+    background: rgba(white, 0.16);
+    border: 1px solid rgba(white, 0.45);
+    border-radius: 8px;
+
+    &::placeholder {
+      color: rgba(white, 0.85);
+    }
+  }
+}
+
+[data-bs-theme="dark"] .navbar {
+  background: $brand-deep;
+  border-bottom: 1px solid var(--st-line);
+}
+
+.dropdown-menu {
+  border-color: var(--st-line);
+  border-radius: 12px;
+
+  .dropdown-header {
+    color: var(--bs-secondary-color);
+  }
+}
+
+// Code
+pre {
+  padding: 1rem 1.15rem;
+  background: var(--st-code-bg);
+  border: 0;
+  border-radius: 12px;
+  font-size: 0.9rem;
+}
+
+:not(pre) > code {
+  padding: 0.1em 0.35em;
+  background: var(--st-code-bg);
+  border-radius: 6px;
+}
+
+// The dark highlighting theme sets a background of its own.
+[data-bs-theme="dark"] body pre,
+[data-bs-theme="dark"] body :not(pre) > code {
+  background: $brand-deep;
+}
+
+pre code {
+  span.co { color: #55698a; font-style: normal; }
+  span.fu, a { color: #1a54ae; }
+  span.st { color: #0b6e4f; }
+  span.cn, span.dv, span.fl { color: #935500; }
+  span.kw, span.cf { color: #6a45b8; font-weight: 400; }
+}
+
+[data-bs-theme="dark"] body pre code {
+  color: #e6ecf7;
+
+  span { color: inherit; }
+  span.co { color: #8fa6c7; font-style: normal; }
+  span.fu, a { color: #7cc8ff; }
+  span.st { color: #ffd466; }
+  span.cn, span.dv, span.fl { color: #ff9a80; }
+  span.kw, span.cf { color: #b9a4ff; font-weight: 400; }
+  span.op, span.sc, span.ot { color: #a9b7cf; }
+}
+
+// Tables
+.table {
+  --bs-table-bg: transparent;
+  border-color: var(--st-line);
+
+  > thead th {
+    border-bottom: 2px solid $brand-blue;
+  }
+}
+
+[data-bs-theme="dark"] .table > thead th {
+  border-bottom-color: $brand-light-blue;
+}
+
+// Notes
+main blockquote {
+  padding: 1rem 1.25rem;
+  background: rgba($brand-coral, 0.10);
+  border-left: 4px solid $brand-coral;
+  border-radius: 0 12px 12px 0;
+  font-size: 1rem;
+
+  > :last-child {
+    margin-bottom: 0;
+  }
+}
+
+// The table of contents and the links beside the text
+aside {
+  font-size: 0.95rem;
+
+  h2 {
+    margin-top: 1.6rem;
+    font-size: 1rem;
+  }
+}
+
+#toc > .nav a.nav-link {
+  border-radius: 8px;
+  color: inherit;
+
+  &.active {
+    color: $brand-blue;
+    background: var(--st-code-bg);
+    font-weight: 600;
+  }
+}
+
+[data-bs-theme="dark"] #toc > .nav a.nav-link.active {
+  color: $brand-light-blue;
+}
+
+// Article diagrams come as a light and a dark image. Show the one that matches
+// the light switch, which sets data-bs-theme on <html>. Without it, show light.
+.only-dark {
+  display: none;
+}
+
+[data-bs-theme="dark"] .only-light {
+  display: none;
+}
+
+[data-bs-theme="dark"] .only-dark {
+  display: inline;
+}
+
+// Captions belong to the figure above them, not to the text.
+figure {
+  margin: 2rem 0;
+}
+
+figure figcaption {
+  margin-top: 0.7rem;
+  color: var(--bs-secondary-color);
+  font-size: 0.95rem;
+}
+
+// The home page opens with the logo at a size that lets it move.
+.template-home {
+  .page-header {
+    border-bottom: 0;
+  }
+
+  // The README's own logo is for GitHub.
+  .page-header h1 picture {
+    display: none;
+  }
+
+  .page-header img.logo {
+    width: 190px;
+    max-width: 34%;
+    margin-left: 2rem;
+  }
+
+  #main > .section > p:first-of-type,
+  .section.level1 > p:first-of-type {
+    font-size: 1.3rem;
+    line-height: 1.5;
+  }
+}
+
+footer {
+  border-top-color: var(--st-line);
+}

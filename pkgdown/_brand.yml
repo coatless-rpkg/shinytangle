@@ -1,0 +1,48 @@
+# The colors and type of shinytangle, from its logo. The site reads this file
+# (_pkgdown.yml). vignettes/vignette-theme.html repeats the colors for vignettes
+# that are opened on their own, and pkgdown/extra.scss has the dark side.
+meta:
+  name: shinytangle
+  link: https://r-pkg.thecoatlessprofessor.com/shinytangle/
+
+color:
+  palette:
+    blue: "#1D5FC4"
+    coral: "#E8503A"
+    ink: "#22304A"
+    slate: "#5B6B84"
+    mist: "#F3F6FB"
+    white: "#FFFFFF"
+    night: "#111A2E"
+    deep: "#17233D"
+    light-blue: "#7DB0FF"
+  foreground: ink
+  background: white
+  primary: blue
+  secondary: slate
+  info: blue
+  danger: coral
+
+typography:
+  fonts:
+    - family: Figtree
+      source: google
+      weight: [400, 500, 600, 700]
+      style: normal
+    - family: Fraunces
+      source: google
+      weight: [600, 700]
+      style: normal
+    - family: JetBrains Mono
+      source: google
+      weight: [400, 700]
+      style: normal
+  base:
+    family: Figtree
+    line-height: 1.65
+  headings:
+    family: Fraunces
+    weight: 700
+    line-height: 1.2
+    color: ink
+  monospace: JetBrains Mono
