@@ -1,4 +1,19 @@
-url: ~
+url: https://r-pkg.thecoatlessprofessor.com/shinytangle/
 template:
   bootstrap: 5
 
+reference:
+  - title: Write interactive text
+    contents:
+      - tangle
+  - title: Inputs
+    contents:
+      - tangleNumericInput
+      - tangleChoiceInput
+      - tanglePoint
+  - title: Results
+    contents:
+      - tangleOutput
+  - title: Change inputs from the server
+    contents:
+      - starts_with("updateTangle")
