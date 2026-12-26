@@ -1,0 +1,100 @@
+---
+title: "Teach with an explanation"
+vignette: >
+  %\VignetteIndexEntry{Teach with an explanation}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+format:
+  html:
+    include-in-header: vignette-theme.html
+knitr:
+  opts_chunk:
+    collapse: true
+    comment: "#>"
+    eval: false
+---
+
+```{r}
+#| include: false
+#| eval: true
+source("figures/figure.R")
+```
+
+A page can have twenty things to drag and still teach nothing. This guide is about choosing the one that does, with examples from the package.
+
+The idea is Bret Victor's. His essay [Explorable Explanations](https://worrydream.com/ExplorableExplanations/) argues for text that readers can question, and [Tangle](https://worrydream.com/Tangle/) is the JavaScript library that this package follows.
+
+## Start from the sentence
+
+Write the claim as you would in a handout. Read it aloud. Then find the number that a student would ask about: "What if there were more of them?" That number is the input. What the claim says about it is the result.
+
+```{r}
+tangle(
+  "Test {n} people, and the average is known to within **{margin}** points.",
+  n = tangleNumericInput("n", 100, min = 10, max = 10000, log = TRUE)
+)
+```
+
+If the sentence does not work with the numbers standing still, dragging them will not save it.
+
+## Begin next to something interesting
+
+The starting value is the first thing a reader sees. Place it one short drag away from a change. In the example `coin-flips`, 14 heads out of 20 is "nothing unusual". One more and it is "a surprise".
+
+<figure><img src="../man/figures/coin-flips.gif" alt="A paragraph about tossing a coin. As the number of heads to look for is dragged from 14 to 17, the wording changes from nothing unusual to a surprise, and fewer bars are highlighted." style="width: 100%; border-radius: 12px;" /><figcaption>The wording and the picture change together.</figcaption></figure>
+
+Limits help too. Leave out the values that teach nothing, and keep the ones that break the rule. In the example `triangle`, the sides can be too short to meet, and the sentence says so.
+
+## Ask for a guess first
+
+Put the question before the result: "How many people do you need to halve the width?" A student who has made a guess has a reason to drag. In `sample-size` the answer is a link inside the text, so it comes when the student asks for it.
+
+## Let them draw another sample
+
+One random sample looks like the truth. Several look like chance. An `actionLink()` in the text draws a new one:
+
+```{r}
+ui <- fluidPage(
+  tangle(
+    "Here are {n} random values, with an average of {average}. {again}
+
+     {plot}",
+    n = tangleNumericInput("n", 20, min = 5, max = 200),
+    again = actionLink("again", "Draw again"),
+    plot = plotOutput("plot", height = "260px")
+  )
+)
+
+server <- function(input, output, session) {
+  values <- reactive({
+    input$again
+    rnorm(input$n)
+  })
+  output$average <- renderTangle(mean(values()), digits = 2)
+  output$plot <- renderPlot(hist(values(), xlim = c(-4, 4)))
+}
+```
+
+## Include every student
+
+- **Give each input a label.** `label = "Number of tosses"` is what a screen reader says. It does not show on the page.
+- **Say it in words as well.** A sentence that reads "be a surprise" reaches students who cannot see the color of the bars.
+- **Trust the keyboard.** Every number, word, and point can be reached with Tab and changed with the arrow keys.
+- **Test it on a phone.** Numbers and points can be dragged with a finger, and a larger font gives them more room.
+
+## Try the examples
+
+Run any of these with `runExample("name", package = "shinytangle")`. The code of each is one short file.
+
+| Example | Idea | Something to try |
+|---|---|---|
+| `cookies` | proportion | Find how many cookies make a day's worth of calories. |
+| `coin-flips` | chance and surprise | Bend the coin and see which results stop being a surprise. |
+| `sample-size` | precision | Guess how many people it takes to halve the width, then click. |
+| `z-score` | the parts of a formula | Find the number that moves the score the most. |
+| `fit-line` | fitting by eye | Bring the squared error as low as you can. |
+| `outlier` | influence | Move one point until the line slopes down. |
+| `parabola` | the vertex of a curve | Predict which way the curve goes when `h` grows. |
+| `triangle` | sides and shapes | Make a triangle that cannot close. |
+
+To write your own, copy the example that is closest to your idea and change the sentence first.

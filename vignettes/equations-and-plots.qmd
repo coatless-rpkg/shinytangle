@@ -1,0 +1,147 @@
+---
+title: "Equations and plots"
+vignette: >
+  %\VignetteIndexEntry{Equations and plots}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+format:
+  html:
+    include-in-header: vignette-theme.html
+knitr:
+  opts_chunk:
+    collapse: true
+    comment: "#>"
+    eval: false
+---
+
+```{r}
+#| include: false
+#| eval: true
+source("figures/figure.R")
+```
+
+An equation, a sentence, and a picture often say the same thing. With shinytangle all three can be dragged, and each follows the others.
+
+## Put numbers inside an equation
+
+Write the equation in LaTeX between `$$` and `$$`, or between `\(` and `\)` to keep it in the sentence. Use a raw string, `r"(...)"`, so that you do not have to double every backslash.
+
+```{r}
+library(shiny)
+library(shinytangle)
+
+ui <- fluidPage(
+  tangle(
+    r"(Move the line onto the points: $$\hat{y} = {b} + {m} \, x_{i}$$)",
+    b = tangleNumericInput("b", 1.2, min = 0, max = 6, step = 0.1),
+    m = tangleNumericInput("m", 0.55, min = -0.5, max = 1.5, step = 0.05)
+  )
+)
+```
+
+LaTeX has its own use for braces. In an equation, a name in braces counts as a placeholder only if you say what it is.
+
+`r figure("equation-braces", "The braces around <code>b</code> and <code>m</code> become numbers to drag. The others are left for LaTeX.")`
+
+Two details are good to know:
+
+- **Name each result.** A result in an equation needs `z = tangleOutput("z")`, because `{z}` alone would be LaTeX.
+- **Labels stay labels.** Right after `\text`, `\mathrm`, and similar commands, braces hold words. `\text{sd} = {sd}` shows a label and then a number. Double the braces to put the number there, as in `\mathbf{{sd}}`.
+
+The equations are typeset with [KaTeX](https://katex.org), which comes with the package. Nothing is loaded from another site.
+
+This formula has a number to drag in every place, one of them under a root, and it ends in a result:
+
+```{r}
+ui <- fluidPage(
+  tangle(
+    r"($$z = \frac{{average} - {expected}}{{sd} / \sqrt{n}} = {z}$$)",
+    average = tangleNumericInput("average", 103, min = 95, max = 110),
+    expected = tangleNumericInput("expected", 100, min = 95, max = 105),
+    sd = tangleNumericInput("sd", 15, min = 10, max = 25),
+    n = tangleNumericInput("n", 25, min = 4, max = 64),
+    z = tangleOutput("z")
+  )
+)
+
+server <- function(input, output, session) {
+  output$z <- renderTangle(digits = 2, {
+    (input$average - input$expected) / (input$sd / sqrt(input$n))
+  })
+}
+```
+
+## Put a point on a plot
+
+Some ideas are easier to grab in the picture than in the text. `tanglePoint()` adds a handle to a plot and ties it to one or two numbers.
+
+`r figure("point-and-numbers", "Drag the point and both numbers change. Drag a number and the point moves.")`
+
+```{r}
+ui <- fluidPage(
+  tangle(
+    r"(Drag the lowest point: $$y = (x - {h})^2 + {k}$$)",
+    h = tangleNumericInput("h", 3, min = 0, max = 6, step = 0.1),
+    k = tangleNumericInput("k", 1, min = 0, max = 8, step = 0.1)
+  ),
+  plotOutput("plot") |> tanglePoint(x = "h", y = "k")
+)
+
+server <- function(input, output, session) {
+  output$plot <- renderPlot({
+    curve((x - input$h)^2 + input$k, 0, 6, ylim = c(0, 10), ylab = "y")
+  })
+}
+```
+
+The plot is an ordinary `renderPlot()`, in base graphics or in ggplot2. The handle finds the axes by itself, so there is no conversion from pixels to write. It draws itself too, so leave that point out of the plot. It stays within the limits of the numbers and lands on their steps.
+
+Keep the axes still by setting `xlim` and `ylim`, or `coord_cartesian()` in ggplot2. Otherwise the scale moves while the reader drags.
+
+### Drag a line
+
+With only `x` or only `y`, the handle is a line across the whole plot. That suits a cutoff, an average, or a point in time.
+
+```{r}
+plotOutput("histogram") |> tanglePoint(x = "cutoff")
+```
+
+### Leave the numbers out of the text
+
+If the position alone tells the story, put the inputs straight into `tanglePoint()`. Your code reads them the same way.
+
+```{r}
+plotOutput("plot") |>
+  tanglePoint(
+    x = tangleNumericInput("px", 7, min = 0, max = 10, step = 0.1),
+    y = tangleNumericInput("py", 6.5, min = 0, max = 10, step = 0.1),
+    label = "Movable point"
+  )
+```
+
+Add another `tanglePoint()` for a second handle. On a plot with several panels, the handle works in one of them: the first in ggplot2, and the last in base graphics. Linear and log axes work. Other transformations, such as a square root, do not.
+
+## Show what changed
+
+People notice a difference more easily than a state. Every input remembers its value from before the latest change, under its own name with `_before` at the end.
+
+`r figure("before-and-after", "A whole drag is one change. The earlier value stays put until the reader starts another.")`
+
+Draw the old picture lightly, then the new one on top:
+
+```{r}
+x <- 1:8
+y <- c(1.9, 2.1, 3.2, 3.1, 4.4, 4.3, 5.6, 5.7)
+
+server <- function(input, output, session) {
+  output$plot <- renderPlot({
+    plot(x, y, pch = 19, xlim = c(0, 9), ylim = c(0, 10))
+    abline(input$b_before, input$m_before, lty = 2, col = "grey50")
+    abline(input$b, input$m, lwd = 2)
+  })
+}
+```
+
+<figure><img src="../man/figures/fit-line.gif" alt="An equation for a line, above a plot of eight points. As the slope and then the intercept are dragged, the line moves onto the points, a dashed line shows where it was before, and the squared error falls to 2.0." style="width: 100%; border-radius: 12px;" /><figcaption>The equation, the dashed line, and a result that compares, in the example <code>fit-line</code>.</figcaption></figure>
+
+All the `_before` values are set at the same moment, whichever input changes. Together they describe the page as it was. That also works in words, as in "The squared error is {error}. It was {was} before."

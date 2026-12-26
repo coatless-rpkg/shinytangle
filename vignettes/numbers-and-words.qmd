@@ -1,0 +1,172 @@
+---
+title: "Numbers, words, and results"
+vignette: >
+  %\VignetteIndexEntry{Numbers, words, and results}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+format:
+  html:
+    include-in-header: vignette-theme.html
+knitr:
+  opts_chunk:
+    collapse: true
+    comment: "#>"
+    eval: false
+---
+
+```{r}
+#| include: false
+#| eval: true
+source("figures/figure.R")
+```
+
+This guide covers the three things that go inside a sentence: numbers to drag, words to click, and the results that follow them.
+
+## Set the limits of a number
+
+Give a number its limits, so that a reader can drag without fear of ending up somewhere strange.
+
+```{r}
+tangleNumericInput("temperature", 20, min = -10, max = 40)
+tangleNumericInput("dose", 2.5, min = 0, max = 10, step = 0.5)
+```
+
+A number lands on `min`, `min + step`, `min + 2 * step`, and so on, however the reader changes it. The number on the page is always the number that your code receives. If you leave `step` out, it follows the way you write the value: `20` moves by 1 and `2.5` moves by 0.1.
+
+Readers can change a number in any of these ways:
+
+| The reader | What happens |
+|---|---|
+| drags sideways, with a mouse or a finger | the number follows |
+| clicks it | it opens for typing |
+| presses an arrow key | it moves one step |
+| presses Page Up or Page Down | it moves ten steps |
+| presses Home or End | it goes to a limit |
+
+Scrolling past a number never changes it.
+
+### Cross a wide range
+
+Some quantities matter on every scale, such as the size of a sample. With `log = TRUE`, a drag multiplies the number instead of adding to it.
+
+```{r}
+tangleNumericInput("n", 100, min = 10, max = 10000, log = TRUE)
+```
+
+`r figure("steps-and-ratios", "On an even scale, everything below 1,000 fits in a tenth of the drag. With <code>log = TRUE</code>, small and large samples get the same room.")`
+
+The number lands on two significant digits, such as 90, 100, and 110, then 900, 1000, and 1100.
+
+## Add units
+
+`prefix` and `suffix` belong to the number on the page, and not to the value. Give two suffixes to have the unit agree with the number.
+
+```{r}
+tangleNumericInput("price", 4, min = 0, max = 20, digits = 2, prefix = "$")
+tangleNumericInput("cookies", 3, min = 0, suffix = c(" cookie", " cookies"))
+```
+
+## Write a number the way people do
+
+`format` changes how a number looks. Your code still receives the plain number.
+
+`r figure("formats", "A format works in both directions. Readers can type <code>40%</code>, <code>2k</code>, or <code>July</code>, and your code gets a number.")`
+
+```{r}
+tangleNumericInput("rate", 0.35, min = 0, max = 1, format = "percent")
+tangleNumericInput("people", 12500, min = 0, step = 100, format = "comma")
+tangleNumericInput("pitch", 1500, step = 100, format = "si", suffix = " Hz")
+tangleNumericInput("month", 3, min = 1, max = 12, format = \(m) month.name[m])
+```
+
+A function gets one number and returns its text, so labels from other packages work as well, such as `scales::label_dollar()`. The browser cannot run R while the reader drags. The function is therefore called for every value between `min` and `max` when the page is made, and there can be up to 1,000 steps between them.
+
+## Offer words to click
+
+A choice between a few words reads better as a word than as a menu. `tangleChoiceInput()` goes to the next word with each click, and `tangleToggleInput()` switches a phrase on and off.
+
+`r figure("words", "The names are what readers see, and the values are what your code gets.")`
+
+```{r}
+tangleChoiceInput("coin", c(fair = 0.5, biased = 0.7, "two-headed" = 1))
+tangleToggleInput("sides", on = "two-sided", off = "one-sided", value = TRUE)
+```
+
+A value keeps its type. `input$coin` is a number, ready for arithmetic, and `input$sides` is `TRUE` or `FALSE`.
+
+One side of a toggle can be empty. Then it is a gap to click, like a blank on a worksheet:
+
+```{r}
+p(
+  "The two groups are",
+  tangleToggleInput("negate", on = "not", off = ""),
+  "the same."
+)
+```
+
+## Show results
+
+`renderTangle()` takes a single number or a piece of text.
+
+```{r}
+output$average <- renderTangle(mean(scores()), digits = 1)
+output$share <- renderTangle(mean(scores() > 50), format = "percent")
+output$cost <- renderTangle(input$n * 2.5, digits = 2, prefix = "$")
+output$heads <- renderTangle(sum(tosses()), suffix = c(" head", " heads"))
+```
+
+Set `digits` for a number that changes a lot. The result then keeps a steady width, and the sentence stays still while the reader drags.
+
+A result can also be words. A sentence that changes its mind is often clearer than one more number:
+
+```{r}
+output$verdict <- renderTangle({
+  if (p_value() < 0.05) "be a surprise" else "be nothing unusual"
+})
+```
+
+## Use them in tangle()
+
+Everything above goes in a placeholder of `tangle()` as well, and the common cases have a short form.
+
+| You write | The reader gets |
+|---|---|
+| `n = 20` | a number to drag, with the default settings |
+| `coin = c("fair", "biased")` | words to click through |
+| `coin = c(fair = 0.5, biased = 0.7)` | the same words, with numbers for your code |
+| `sides = c("two-sided" = TRUE, "one-sided" = FALSE)` | a pair of phrases that gives `TRUE` or `FALSE` |
+| `name = "Ada"` | fixed text |
+| `n = tangleNumericInput("n", 20, max = 50)` | that input |
+| nothing | the result `output$n`, for `{n}` |
+
+An input or output that you keep in a variable is found by its name. A name can appear more than once in one text, and the copies stay in step.
+
+## Change an input from the server
+
+Each input has an update function. This link starts the explanation over:
+
+```{r}
+ui <- fluidPage(
+  tangle(
+    "Roll {dice} dice. {reset}",
+    dice = tangleNumericInput("dice", 2, min = 1, max = 20),
+    reset = actionLink("reset", "Start over")
+  )
+)
+
+server <- function(input, output, session) {
+  observeEvent(input$reset, {
+    updateTangleNumericInput(inputId = "dice", value = 2)
+  })
+}
+```
+
+`updateTangleChoiceInput()` and `updateTangleToggleInput()` do the same for words. All of the inputs also work inside modules, in `renderUI()`, and with bookmarking.
+
+## Match your page
+
+Inputs take their color from a Bootstrap 5 theme, dark mode included. To pick a color yourself, set one property in CSS:
+
+```{r}
+tags$style("body { --shinytangle-color: #b3261e; }")
+```

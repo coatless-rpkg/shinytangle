@@ -1,0 +1,144 @@
+---
+title: "Get started with shinytangle"
+vignette: >
+  %\VignetteIndexEntry{Get started with shinytangle}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+format:
+  html:
+    include-in-header: vignette-theme.html
+knitr:
+  opts_chunk:
+    collapse: true
+    comment: "#>"
+    eval: false
+---
+
+```{r}
+#| include: false
+#| eval: true
+source("figures/figure.R")
+```
+
+Textbooks are full of sentences such as "a larger sample gives a narrower interval". shinytangle lets a reader check. The size of the sample becomes a number to drag, inside the sentence itself, and the rest of the page follows.
+
+`r figure("anatomy", "Everything a reader needs to know fits in one sentence.")`
+
+You write these pages with Shiny. The inputs and outputs of shinytangle work like the ones you know, and they are made to fit inside text.
+
+## Install the package
+
+```{r}
+# install.packages("remotes")
+remotes::install_github("coatless-rpkg/shinytangle")
+```
+
+## Put a number in a sentence
+
+`tangleNumericInput()` is an input that is small enough for a paragraph. `tangleOutput()` marks the place for a result, and `renderTangle()` fills it.
+
+```{r}
+library(shiny)
+library(shinytangle)
+
+ui <- fluidPage(
+  p(
+    "Eating",
+    tangleNumericInput(
+      "cookies", 3,
+      min = 0, max = 50, suffix = c(" cookie", " cookies")
+    ),
+    "is", tangleOutput("calories"), "calories."
+  )
+)
+
+server <- function(input, output, session) {
+  output$calories <- renderTangle(input$cookies * 50)
+}
+
+shinyApp(ui, server)
+```
+
+Run it, then drag the 3 to the right. The 150 changes while you drag.
+
+`r figure("one-number", "The number is an input and the result is an output, as in any Shiny app.")`
+
+Nothing about the app is special. `input$cookies` is a number, so it also works in `reactive()`, in `observeEvent()`, and in a plot. The input can go in a list, a table, or any other tag that holds text.
+
+## Write the text first
+
+A sentence with several inputs is hard to read as code. With `tangle()` you write the text the way it will be read, and put a name in braces wherever something can change.
+
+```{r}
+ui <- fluidPage(
+  tangle(
+    "Toss a {coin} coin {n} times. You should see about **{heads}** heads.",
+    coin = c(fair = 0.5, biased = 0.7),
+    n = tangleNumericInput("n", 20, min = 1, max = 100)
+  )
+)
+
+server <- function(input, output, session) {
+  output$heads <- renderTangle(input$n * input$coin, digits = 0)
+}
+
+shinyApp(ui, server)
+```
+
+`r figure("placeholders", "Each name in braces is replaced by what it stands for. A name that you do not define is a result.")`
+
+Three rules cover most of it:
+
+- **A name you define is an input.** Give a single number, a few words, or any Shiny input.
+- **Any other name is a result.** `{heads}` shows `output$heads`.
+- **The text is Markdown.** `**bold**` and lists work, and a blank line starts a new paragraph.
+
+`tangle()` is a convenience. The inputs work without it, as in the first app. You need it only for [equations](equations-and-plots.html) and for showing one input in two places.
+
+## Add a picture
+
+Any Shiny output can go in the page, before or after the text, or inside it with a name of its own. This is a complete app with a plot that follows the sentence:
+
+```{r}
+ui <- fluidPage(
+  tangle(
+    "Toss a {coin} coin {n} times. You should see about **{heads}** heads.
+
+     {plot}
+
+     The taller a bar, the more often you will see that many.",
+    coin = c(fair = 0.5, biased = 0.7),
+    n = tangleNumericInput("n", 20, min = 1, max = 100),
+    plot = plotOutput("plot", height = "300px")
+  )
+)
+
+server <- function(input, output, session) {
+  output$heads <- renderTangle(input$n * input$coin, digits = 0)
+  output$plot <- renderPlot({
+    heads <- 0:input$n
+    chance <- dbinom(heads, input$n, input$coin)
+    plot(heads, chance, type = "h", lwd = 6)
+  })
+}
+
+shinyApp(ui, server)
+```
+
+If a plot takes longer to draw than the reader takes to drag, shinytangle skips to the latest value, so the plot does not fall behind.
+
+## Look at the examples
+
+The package comes with eight small explanations. Each is a single file to read and change.
+
+```{r}
+runExample("coin-flips", package = "shinytangle")
+```
+
+[Teach with an explanation](teaching.html) lists them all, with something to try in each.
+
+## Read on
+
+- [Numbers, words, and results](numbers-and-words.html) covers limits, units, formats, and words to click.
+- [Equations and plots](equations-and-plots.html) covers numbers inside equations, points to drag on a plot, and before-and-after pictures.
+- [Teach with an explanation](teaching.html) has advice on what to make interactive.

@@ -1,0 +1,309 @@
+<!--
+  The look of the vignettes when they are opened on their own (CRAN,
+  vignette()). The colors are those of the site, from pkgdown/_brand.yml. The
+  fonts are the reader's own, so nothing is downloaded. Auto follows the
+  system setting with CSS alone. The script adds an Auto / Light / Dark
+  control and records a choice as data-theme on <html>. The pkgdown site drops
+  the style block and the script does nothing there.
+-->
+<style>
+:root {
+  color-scheme: light;
+  --st-bg: #ffffff;
+  --st-fg: #22304a;
+  --st-soft: #5b6b84;
+  --st-link: #1d5fc4;
+  --st-link-hover: #174a99;
+  --st-panel: #f3f6fb;
+  --st-line: #c9d5e6;
+  --st-btn-border: #7186a6;
+  --st-accent: #1d5fc4;
+  --st-accent-fg: #ffffff;
+  --st-note: #fdf0ec;
+  --st-mark: #e8503a;
+}
+
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --st-bg: #111a2e;
+    --st-fg: #e6ecf7;
+    --st-soft: #a9b7cf;
+    --st-link: #7db0ff;
+    --st-link-hover: #accdff;
+    --st-panel: #17233d;
+    --st-line: #36486d;
+    --st-btn-border: #6f86b3;
+    --st-accent: #7db0ff;
+    --st-accent-fg: #111a2e;
+    --st-note: #2d2733;
+    --st-mark: #ff7e67;
+  }
+  :root:not([data-theme="light"]) .only-light { display: none; }
+  :root:not([data-theme="light"]) .only-dark { display: inline; }
+}
+
+@media screen {
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --st-bg: #111a2e;
+    --st-fg: #e6ecf7;
+    --st-soft: #a9b7cf;
+    --st-link: #7db0ff;
+    --st-link-hover: #accdff;
+    --st-panel: #17233d;
+    --st-line: #36486d;
+    --st-btn-border: #6f86b3;
+    --st-accent: #7db0ff;
+    --st-accent-fg: #111a2e;
+    --st-note: #2d2733;
+    --st-mark: #ff7e67;
+  }
+  :root[data-theme="dark"] .only-light { display: none; }
+  :root[data-theme="dark"] .only-dark { display: inline; }
+}
+
+/* Light by default, including in print. */
+:root .only-dark { display: none; }
+
+/* The :root prefix outranks the vignette stylesheet loaded after this one. */
+:root { background-color: var(--st-bg); }
+:root body {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 4rem;
+  color: var(--st-fg);
+  background-color: var(--st-bg);
+  font-family: Figtree, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+}
+:root p { margin: 0 0 1rem; }
+:root h1,
+:root h2,
+:root h3,
+:root h4 {
+  margin-left: 0;
+  font-family: Fraunces, Georgia, "Times New Roman", serif;
+  padding: 0;
+  border: 0;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+}
+:root h1 { margin: 0 0 1.5rem; font-size: 2.4rem; }
+:root h2 { margin: 3rem 0 0.9rem; font-size: 1.7rem; }
+:root h3 { margin: 2.2rem 0 0.7rem; font-size: 1.28rem; }
+:root h4 { margin: 1.8rem 0 0.6rem; font-size: 1.08rem; }
+:root h5,
+:root h6 { border: 0; }
+:root a,
+:root a:visited {
+  color: var(--st-link);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.15em;
+}
+:root a:hover { color: var(--st-link-hover); }
+:root ul li { list-style-type: disc; }
+:root li { margin-bottom: 0.35rem; }
+:root pre,
+:root code,
+:root pre:not([class]) {
+  color: var(--st-fg);
+  background-color: var(--st-panel);
+  font-family: "JetBrains Mono", ui-monospace, Menlo, Consolas, "Liberation Mono", monospace;
+}
+:root pre {
+  margin: 0 0 1.2rem;
+  padding: 1rem 1.15rem;
+  border-radius: 12px;
+  font-size: 0.9rem;
+  line-height: 1.55;
+}
+:root div.sourceCode { margin: 0; }
+:root code { padding: 0.1em 0.35em; border-radius: 6px; font-size: 0.875em; }
+:root pre code { padding: 0; font-size: inherit; }
+:root table { width: 100%; margin: 0 0 1.5rem; border: 0; }
+:root table thead,
+:root table tr.even { background-color: transparent; }
+:root table th,
+:root table td {
+  padding: 0.6rem 0.75rem 0.6rem 0;
+  border: 0;
+  border-bottom: 1px solid var(--st-line);
+  line-height: 1.45;
+  text-align: left;
+  vertical-align: top;
+}
+:root table th { border-bottom: 2px solid var(--st-accent); }
+:root blockquote {
+  margin: 0 0 1.5rem;
+  padding: 1rem 1.25rem;
+  background-color: var(--st-note);
+  border-left: 4px solid var(--st-mark);
+  border-radius: 0 12px 12px 0;
+}
+:root blockquote > :last-child { margin-bottom: 0; }
+:root hr { border-top-color: var(--st-line); }
+:root img {
+  margin: 0;
+  padding: 0;
+  background-color: transparent;
+  border: 0;
+  border-radius: 0;
+}
+:root figure { margin: 2rem 0; }
+:root figcaption { margin-top: 0.7rem; color: var(--st-soft); font-size: 0.95rem; }
+
+/* Theme control. The script sets st-has-control on <html> before the body
+   is parsed, so the space is there at first paint and nothing moves when the
+   control appears. */
+@media screen {
+  :root.st-has-control body {
+    position: relative;
+    padding-top: 5rem;
+  }
+}
+.st-theme-bar {
+  position: absolute;
+  top: 1.25rem;
+  right: 1.5rem; /* the body's side padding */
+}
+.st-theme { display: inline-flex; }
+.st-theme button {
+  margin: 0;
+  min-height: 32px;
+  padding: 0 12px;
+  font: inherit;
+  font-size: 13px;
+  line-height: 1;
+  color: var(--st-fg);
+  background-color: var(--st-bg);
+  border: 1px solid var(--st-btn-border);
+  border-radius: 0;
+  cursor: pointer;
+}
+.st-theme button + button { margin-left: -1px; }
+.st-theme button:first-child { border-radius: 8px 0 0 8px; }
+.st-theme button:last-child { border-radius: 0 8px 8px 0; }
+.st-theme button:hover { background-color: var(--st-panel); }
+.st-theme button[aria-pressed="true"] {
+  position: relative;
+  color: var(--st-accent-fg);
+  background-color: var(--st-accent);
+  border-color: var(--st-accent);
+}
+.st-theme button:focus-visible {
+  position: relative;
+  z-index: 1;
+  outline: 2px solid var(--st-mark);
+  outline-offset: 2px;
+}
+@media (forced-colors: active) {
+  .st-theme button[aria-pressed="true"] {
+    forced-color-adjust: none;
+    color: HighlightText;
+    background-color: Highlight;
+    border-color: Highlight;
+  }
+}
+@media print {
+  .st-theme-bar { display: none; }
+}
+</style>
+<script>
+(function () {
+  var root = document.documentElement;
+  var KEY = "shinytangle-vignette-theme";
+  var LABELS = { auto: "Auto", light: "Light", dark: "Dark" };
+
+  // pkgdown pages keep this script but have their own light switch.
+  function onSite() {
+    return root.hasAttribute("data-bs-theme") ||
+      document.querySelector(
+        'link[href*="bootstrap"], script[src*="bootstrap"], ' +
+        'script[src$="lightswitch.js"], script[src$="pkgdown.js"], .navbar'
+      ) !== null;
+  }
+  if (onSite()) return;
+
+  // localStorage is kept per site. vignette() serves pages on a new port in
+  // each R session, so there a choice lasts for the session and Auto applies
+  // in the next one.
+  function load() {
+    try {
+      var value = window.localStorage.getItem(KEY);
+      return value === "light" || value === "dark" ? value : "auto";
+    } catch (e) {
+      return "auto";
+    }
+  }
+  function save(value) {
+    try {
+      if (value === "auto") window.localStorage.removeItem(KEY);
+      else window.localStorage.setItem(KEY, value);
+    } catch (e) {}
+  }
+  function apply(value) {
+    if (value === "auto") root.removeAttribute("data-theme");
+    else root.setAttribute("data-theme", value);
+  }
+
+  var current = load();
+  apply(current);
+  root.classList.add("st-has-control");
+
+  function build() {
+    if (onSite() || !document.body) {
+      root.removeAttribute("data-theme");
+      root.classList.remove("st-has-control");
+      return;
+    }
+    var bar = document.createElement("div");
+    bar.className = "st-theme-bar";
+    var group = document.createElement("div");
+    group.className = "st-theme";
+    group.setAttribute("role", "group");
+    group.setAttribute("aria-label", "Color theme");
+    var buttons = [];
+    function sync() {
+      for (var i = 0; i < buttons.length; i++) {
+        var pressed = buttons[i].getAttribute("data-choice") === current;
+        buttons[i].setAttribute("aria-pressed", pressed ? "true" : "false");
+      }
+    }
+    ["auto", "light", "dark"].forEach(function (choice) {
+      var button = document.createElement("button");
+      button.type = "button";
+      button.textContent = LABELS[choice];
+      button.setAttribute("data-choice", choice);
+      if (choice === "auto") button.title = "Match the system setting";
+      button.addEventListener("click", function () {
+        current = choice;
+        save(choice);
+        apply(choice);
+        sync();
+      });
+      buttons.push(button);
+      group.appendChild(button);
+    });
+    sync();
+    bar.appendChild(group);
+    document.body.insertBefore(bar, document.body.firstChild);
+
+    window.addEventListener("storage", function (event) {
+      if (event.key !== KEY && event.key !== null) return;
+      current = load();
+      apply(current);
+      sync();
+    });
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", build);
+  } else {
+    build();
+  }
+})();
+</script>
