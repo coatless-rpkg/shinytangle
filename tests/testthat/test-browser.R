@@ -277,6 +277,13 @@ test_that("the server can change inputs", {
   expect_input(app, "sides", "two-sided", TRUE)
 })
 
+test_that("a slow result has no spinner on top of the words around it", {
+  app <- start_app()
+  app$run_js("document.getElementById('total').classList.add('recalculating')")
+  spinner <- app$get_js("getComputedStyle(document.getElementById('total'), '::after').display")
+  expect_equal(spinner, "none")
+})
+
 # Equations and before-and-after ----------------------------------------------
 
 befores <- function(app, ids) {

@@ -47,10 +47,13 @@
  * baseline, as the underline does, because every font puts that at a height of its
  * own. `top` is halfway between the underline and the next line of text, and in
  * tight text the arrows are smaller. The margins keep them from taking up room.
+ *
+ * No element has the attribute, so `content` is empty. With "" instead, Safari takes
+ * the sizes in lh over from other text, even if its lines have another height.
  */
 .shinytangle-number::before,
 .shinytangle-number::after {
-  content: "";
+  content: attr(data-none);
   display: inline-block;
   position: relative;
   top: 0.6em;
@@ -148,6 +151,11 @@
 .shinytangle-echo-output:empty::before {
   content: "\2026"; /* ellipsis, so a sentence never has a hole in it */
   opacity: 0.5;
+}
+
+/* A slow result turns pale, without a spinner on top of the words around it */
+span.shinytangle-output.recalculating::after {
+  display: none;
 }
 
 /* A point on a plot. The part to press is larger than the dot. */
