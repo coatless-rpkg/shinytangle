@@ -1018,3 +1018,67 @@ test_that("a drag goes on when another text with the number goes away", {
   press(app, "ArrowUp")
   expect_equal(text_in(app, "any"), "There are 13.")
 })
+
+# Messages for authors --------------------------------------------------------
+
+test_that("a mistake is explained even if the server is busy at first, and then has no news", {
+  app <- start_app("mistakes-quiet")
+  # As Shiny does it. After real work, there would always be news in its test mode.
+  app$run_js("document.documentElement.classList.add('shiny-busy')")
+  Sys.sleep(2.5)
+  app$run_js("document.documentElement.classList.remove('shiny-busy')")
+  for (i in 1:50) {
+    if (length(advice(app))) break
+    Sys.sleep(0.2)
+  }
+  expect_match(advice(app), 'No output on the server is called "haeds"', fixed = TRUE)
+})
+
+test_that("there is no alarm about a name that can still be filled", {
+  app <- start_names()
+  Sys.sleep(4)
+  expect_equal(text_in(app, "early"), "Early gives .")
+  expect_equal(advice(app), character())
+})
+
+test_that("mistakes that only the browser can see are explained", {
+  skip_if_not_installed("shiny", "1.8.1.1") # before, one repeated id stops the page
+  app <- start_names("mistakes", check_names = FALSE)
+  explained <- function(...) {
+    wanted <- c(...)
+    for (i in 1:50) {
+      found <- advice(app)
+      missing <- Filter(function(x) !any(grepl(x, found, fixed = TRUE)), wanted)
+      if (!length(missing)) break
+      Sys.sleep(0.2)
+    }
+    # And nothing else is
+    others <- Filter(function(x) !any(vapply(wanted, grepl, NA, x, fixed = TRUE)), found)
+    expect_equal(c(missing, others), character())
+  }
+  app$run_js("document.getElementById('update').click()")
+  mistakes <- c(
+    'No output on the server is called "haeds"',
+    '"size" is an input',
+    '"curve": 2 outputs', # from Shiny
+    'chart = plotOutput("chart")',
+    'picture = uiOutput("picture", inline = TRUE)',
+    'table = tableOutput("table")',
+    'no number on the page is called "cut"',
+    '"coin" has no choice "odd"',
+    "min (30) is above max (10)"
+  )
+  explained(mistakes)
+  # Also when the server writes a text with a mistake again
+  app$run_js("document.getElementById('update').click()")
+  expect_no_match(app$get_js("document.body.innerText"), "object Object|<table")
+
+  # What is out of sight has not been worked out, so nothing can be said about it yet
+  app$run_js("document.querySelector('[data-value=Two]').click()")
+  explained(mistakes, 'No output on the server is called "tials"')
+
+  # With devmode(), they are on the page as well
+  skip_if_not_installed("shiny", "1.10.0")
+  on_page <- app$get_js("Array.from(document.querySelectorAll('shiny-error-message'), (x) => x.getAttribute('headline'))")
+  expect_contains(unlist(on_page), c("Nothing fills {haeds}", "{chart} is not a number or a phrase"))
+})

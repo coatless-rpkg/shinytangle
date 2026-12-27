@@ -686,7 +686,7 @@
       if ("selected" in message) {
         const wanted = findOption(all, message.selected);
         if (wanted) selected = wanted;
-        else console.warn("shinytangle: '" + el.id + "' has no choice '" + message.selected + "'.");
+        else tellAuthor("A choice that is not on offer", '"' + el.id + '" has no choice "' + message.selected + '".');
       }
       if (selected.dataset.value !== current.dataset.value) beginChange();
       if ("choices" in message) {
@@ -1023,6 +1023,129 @@
 
   customElements.define("shinytangle-echo", Echo);
 
+  // Messages for authors ------------------------------------------------------
+  //
+  // They are in the console of the browser, and with devmode() on the page as well.
+
+  const told = new Set();
+
+  function tellAuthor(headline, message) {
+    if (told.has(message)) return;
+    told.add(message);
+    window.dispatchEvent(new CustomEvent("shiny:client-message", {
+      detail: { headline: headline, message: message, status: "warning" }
+    }));
+    // Shiny listens since version 1.10
+    const [major, minor] = Shiny.version.split(".").map(Number);
+    if (major === 1 && minor < 10) console.warn("[shinytangle] " + headline + " - " + message);
+  }
+
+  // Without the modules that it belongs to
+  function shortName(id) {
+    return id.slice(id.lastIndexOf("-") + 1);
+  }
+
+  const outputs = new Set(); // the ones that the server has code for
+  const inputs = new Set(); // with the ones that have gone again
+  let hasNews = false;
+  let nextCheck = null;
+  let suspects = new Map(); // message -> headline
+
+  $(document).on("shiny:message", function (event) {
+    const { recalculating, values } = event.message;
+    if (recalculating) outputs.add(recalculating.name);
+    if (values) hasNews = true;
+  });
+
+  // Comes when everything in a message is on the page
+  $(document).on("shiny:conditional", function () {
+    if (!hasNews) return;
+    hasNews = false;
+    checkSoon();
+  });
+
+  function checkSoon() {
+    if (!nextCheck) nextCheck = setTimeout(check, 1000);
+  }
+
+  // A page can take a while, so only what is still wrong the next time is a mistake
+  function check() {
+    nextCheck = null;
+    if (!Shiny.shinyapp.isConnected()) return;
+    if (isBusy()) return checkSoon(); // there may be no news after this
+    const found = findMistakes();
+    const isNew = Array.from(found.keys()).some(function (message) { return !suspects.has(message); });
+    found.forEach(function (headline, message) {
+      if (suspects.has(message)) tellAuthor(headline, message);
+    });
+    suspects = found;
+    if (isNew) checkSoon();
+  }
+
+  function findMistakes() {
+    const found = new Map();
+
+    // Behind a `req()` or an `if`, there can still be more to come
+    const isEmpty = findAll(".shiny-html-output").some(function (el) { return !el.firstChild; });
+
+    findAll(PLACES).filter(isInSight).forEach(function ({ id, textContent }) {
+      const name = shortName(id);
+      if (!outputs.has(id)) {
+        const headline = "Nothing fills {" + name + "}";
+        if (withId(id).some(function (el) { return el.matches(".shiny-bound-input"); })) {
+          found.set('"' + id + '" is an input. To show its value here, write {' + name + "_now} in the text, and " +
+            "output$" + name + "_now <- renderTangle(input$" + name + ") on the server.", headline);
+        } else if (!isEmpty && !inputs.has(id)) {
+          found.set('No output on the server is called "' + id + '" yet. Check the spelling, or write ' +
+            "output$" + name + " <- renderTangle(...).", headline);
+        }
+      } else if (!textContent) {
+        // A plot waits to hear how large it is, and a place in a sentence has no size
+        ["width", "height"].forEach(function (side) {
+          Shiny.setInputValue(".clientdata_output_" + id + "_" + side, 400);
+        });
+      }
+    });
+
+    findAll("shinytangle-point").forEach(function (point) {
+      const missing = (point.names || []).find(function (name) { return !point.number(name); });
+      if (!missing || !isInSight(point.plot)) return;
+      found.set('The point on the plot "' + point.plot.id + '" follows a number, but no number on the page is ' +
+        'called "' + point.dataset[missing] + '".', "A point is missing its number");
+    });
+
+    findAll(".shinytangle-number").forEach(function (el) {
+      const { min, max } = numberState(el);
+      if (min <= max) return;
+      found.set('In "' + el.id + '", min (' + min + ") is above max (" + max + ").", "A number without room to move");
+    });
+
+    return found;
+  }
+
+  $(document).on("shiny:bound", function ({ target: el, bindingType }) {
+    if (bindingType === "input") inputs.add(el.id);
+    // What a place gets as it is bound comes without the event below
+    if (el.matches(PLACES) && /^(\[object Object\]$|<table\b)/.test(el.textContent)) el.textContent = "";
+  });
+
+  // A plot or a table, where there is only room for a number or a phrase
+  $(document).on("shiny:value", function (event) {
+    const { target: el, value } = event;
+    const isTable = typeof value === "string" && value.startsWith("<table"); // from renderTable()
+    if (!isTable && (value === null || typeof value !== "object")) return;
+    if (!(el instanceof Element) || !el.matches(PLACES)) return;
+    event.preventDefault();
+    if (withId(el.id).length > 1) return; // Shiny has a message about that
+    const name = shortName(el.id);
+    const id = el.id === name ? '"' + name + '"' : 'ns("' + name + '")';
+    const output = isTable ? "tableOutput(" + id + ")" :
+      "html" in value ? "uiOutput(" + id + ", inline = TRUE)" :
+      "src" in value ? "plotOutput(" + id + ")" : null;
+    tellAuthor("{" + name + "} is not a number or a phrase",
+      "Give tangle() the output that goes there" + (output ? ": " + name + " = " + output : "") + ".");
+  });
+
   // Points --------------------------------------------------------------------
   //
   // With each plot, Shiny sends where its axes are. A point sits on the plot at
@@ -1119,13 +1242,7 @@
       const map = axesOf.get(point.plot.id);
       const image = point.plot.querySelector("img");
       const numbers = point.names.map(point.number, point);
-      const missing = numbers.indexOf(null);
-      if (map && image && missing >= 0 && !point.warned) {
-        point.warned = true;
-        console.warn("shinytangle: a point is waiting for a tangleNumericInput() with the id '" +
-          point.dataset[point.names[missing]] + "'.");
-      }
-      if (!map || !image || missing >= 0) {
+      if (!map || !image || numbers.includes(null)) {
         // A plot that fails in the middle of a drag can be dragged back to life
         if (!point.drag) point.hidden = true;
         return;

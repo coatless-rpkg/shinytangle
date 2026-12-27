@@ -97,6 +97,10 @@ Four rules cover most of it:
 
 `tangle()` is a convenience. The inputs work without it, as in the first app. You need it only for [equations](equations-and-plots.html).
 
+### If a result does not appear
+
+A faint … stands where a result has no value yet. If it stays, the name in the text and the name of the output are probably not the same. Turn on `devmode()` before you run the app, and a message on the page tells you which name nothing fills. Without it, the message is only in the console of the browser.
+
 ## Add a picture
 
 Any Shiny output can go in the page, before or after the text, or inside it with a name of its own. This is a complete app with a plot that follows the sentence:

@@ -27,6 +27,9 @@ changes.
 * `tangleNumericInput()` gains `digits`, `prefix`, `suffix`, `log`, and `label`.
   `renderTangle()` gains `digits`, `prefix`, and `suffix`. A pair of suffixes,
   such as `c(" cookie", " cookies")`, agrees with the number.
+* With `devmode()`, a message on the page explains mistakes that only the browser
+  can see, such as a name in a text that nothing fills. Without it, the message is
+  in the browser's console.
 * Four guides with annotated figures: `vignette("getting-started")`,
   `vignette("numbers-and-words")`, `vignette("equations-and-plots")`, and
   `vignette("teaching")`.
