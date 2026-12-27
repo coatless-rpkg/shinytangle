@@ -9,8 +9,8 @@ withr::defer(
   teardown_env()
 )
 
-start_app <- function(name = "inputs", env = parent.frame()) {
-  app <- shinytest2::AppDriver$new(test_path("apps", name), width = 1000, height = 800)
+start_app <- function(name = "inputs", env = parent.frame(), ...) {
+  app <- shinytest2::AppDriver$new(test_path("apps", name), width = 1000, height = 800, ...)
   withr::defer(app$stop(), envir = env)
   app$wait_for_idle()
   app
@@ -351,7 +351,7 @@ test_that("what the server changes in response belongs to the same change", {
 
 test_that("a repeat follows its input and can be used in its place", {
   app <- start_app("equations")
-  app$run_js("document.querySelectorAll('shinytangle-echo').forEach((e, i) => { e.id = 'echo-' + e.dataset.for })")
+  app$run_js("document.querySelectorAll('shinytangle-echo:not(:empty)').forEach((e) => { e.id = 'echo-' + e.dataset.for })")
   drag(app, "echo-m", 20)
   expect_input(app, "m", "3", 3)
   expect_equal(app$get_js("document.getElementById('echo-m').innerText"), "3")
@@ -742,9 +742,9 @@ plum <- "rgb(95, 5, 91)"
 test_that("a number has its color in a repeat, while typing, and on a plot", {
   app <- start_app("colors")
   expect_equal(color_at(app, "#low"), rust)
-  expect_equal(color_at(app, "shinytangle-echo[data-for=low]"), rust)
+  expect_equal(color_at(app, "shinytangle-echo[data-for=low]:not(:empty)"), rust)
 
-  app$run_js("document.querySelector('shinytangle-echo[data-for=low]').id = 'echo'")
+  app$run_js("document.querySelector('shinytangle-echo[data-for=low]:not(:empty)').id = 'echo'")
   for (id in c("low", "echo")) {
     click(app, id)
     expect_equal(color_at(app, ".shinytangle-editor"), rust)
@@ -774,4 +774,247 @@ test_that("a page can color all of its inputs, and all of its results", {
 test_that("an error is red in a result with a color", {
   app <- start_app("colors")
   expect_equal(color_at(app, "#broken"), "rgb(255, 0, 0)")
+})
+
+# Names -----------------------------------------------------------------------
+
+# Open an app, and give the repeats in a box names such as `second-n`
+start_names <- function(name = "names", env = parent.frame(), ...) {
+  app <- start_app(name, env, ...)
+  name_repeats(app)
+  app
+}
+name_repeats <- function(app) {
+  app$run_js("document.querySelectorAll('div[id] shinytangle-echo').forEach((e) => {
+    e.id = e.closest('div[id]').id + '-' + e.dataset.for;
+  })")
+}
+text_in <- function(app, id) {
+  text <- app$get_js(sprintf("document.getElementById('%s').innerText", id))
+  trimws(gsub("\\s+", " ", text))
+}
+# How many elements have an id
+count <- function(app, ids) {
+  code <- "document.querySelectorAll(`[id='%s']`).length"
+  vapply(ids, function(id) app$get_js(sprintf(code, id)), 0, USE.NAMES = FALSE)
+}
+# Which of these boxes an element is in
+box <- function(app, id, boxes) {
+  boxes <- paste0("#", boxes, collapse = ", ")
+  app$get_js(sprintf("document.getElementById('%s').closest('%s').id", id, boxes))
+}
+# What the browser tells the author of an app
+advice <- function(app) {
+  app$get_js("0") # brings the log up to date
+  logs <- as.data.frame(app$get_logs())
+  logs$message[logs$location == "chromote" & logs$level %in% c("warning", "error", "throw")]
+}
+
+test_that("a name can be in several texts", {
+  app <- start_names()
+  expect_equal(text_in(app, "first"), "First 5 and fair give 15 fair.")
+  expect_equal(text_in(app, "second"), "Second 5 and fair give 15 fair.")
+  # Of two inputs by the same name, the first one counts
+  expect_equal(text_in(app, "third"), "Third 5.")
+  expect_equal(text_in(app, "plain"), "Plain 5 and 5 give 15 fair")
+
+  drag(app, "second-n", 20)
+  expect_input(app, "n", "7", 7)
+  click(app, "second-coin")
+  expect_input(app, "coin", "biased", "biased")
+  drag(app, "third-n", 20)
+  expect_input(app, "n", "9", 9)
+  expect_equal(text_in(app, "first"), "First 9 and biased give 27 biased.")
+  expect_equal(text_in(app, "second"), "Second 9 and biased give 27 biased.")
+  expect_equal(text_in(app, "third"), "Third 9.")
+  expect_equal(text_in(app, "plain"), "Plain 9 and 9 give 27 biased")
+  # A result has its color in all of them
+  expect_equal(color_at(app, "#total"), "rgb(255, 0, 0)")
+  expect_equal(color_at(app, "#second-total"), "rgb(255, 0, 0)")
+
+  # In a module
+  drag(app, "rest-part-size", 20)
+  expect_input(app, "part-size", "6", 6)
+  expect_equal(text_in(app, "rest"), "Half of 6 is 3.")
+  expect_equal(count(app, c("n", "coin", "total", "part-size", "part-half")), rep(1, 5))
+  expect_equal(advice(app), character())
+})
+
+test_that("a point moves a number that is in several texts", {
+  app <- start_names()
+  app$wait_for_js("!document.querySelector('shinytangle-point').hidden")
+  app$run_js("document.querySelector('shinytangle-point').id = 'point'")
+  drag(app, "point", 32)
+  expect_input(app, "n", "8", 8)
+  expect_equal(text_in(app, "second"), "Second 8 and fair give 24 fair.")
+  at <- middle(app, "point")[1]
+  drag(app, "second-n", 20)
+  expect_equal(middle(app, "point")[1] - at, 20, tolerance = 0.03)
+  expect_equal(advice(app), character())
+})
+
+test_that("a name in several texts leaves no gap in a row", {
+  app <- start_names()
+  gap <- app$get_js("document.getElementById('r').getBoundingClientRect().left -
+    document.querySelector('#row b').getBoundingClientRect().right")
+  expect_equal(gap, 50, tolerance = 0.01)
+})
+
+test_that("an input that arrives later is the one that counts", {
+  app <- start_names()
+  expect_equal(text_in(app, "early"), "Early gives .")
+  click(app, "show_a")
+  expect_equal(text_in(app, "early"), "Early 2 gives 4.")
+  click(app, "show_b")
+  expect_equal(text_in(app, "b"), "B has 2.")
+  drag(app, "k", 20)
+  expect_equal(text_in(app, "early"), "Early 4 gives 8.")
+  expect_equal(text_in(app, "b"), "B has 4.")
+
+  # When it goes, the next one takes over, with the number that the reader has chosen
+  click(app, "show_a")
+  expect_input(app, "k", "4", 4)
+  expect_equal(text_in(app, "b"), "B has 4.")
+  drag(app, "k", 20)
+  expect_input(app, "k", "6", 6)
+  expect_equal(text_in(app, "early"), "Early 6 gives 12.")
+  click(app, "show_b")
+  expect_equal(text_in(app, "early"), "Early gives 12.")
+  click(app, "show_a")
+  expect_equal(text_in(app, "early"), "Early 2 gives 4.")
+})
+
+test_that("an update arrives when its text goes away with it", {
+  app <- start_names("names-server")
+  for (go in 1:4) {
+    click(app, "go")
+    expect_input(app, "k", as.character(20 + go), 20 + go)
+    expect_equal(text_in(app, "second"), sprintf("Second %d.", 20 + go))
+  }
+  # And the value from before belongs to the number that is left
+  click(app, "go")
+  drag(app, "k", 20)
+  expect_input(app, "k", "27", 27)
+  expect_equal(befores(app, "k"), 25)
+  expect_equal(advice(app), character())
+})
+
+test_that("a text can be written again on every step of a drag", {
+  app <- start_names("names-server")
+  expect_equal(text_in(app, "written"), "Now 5 is 5, and twice that is 10.")
+  # Wait for the new text on the way
+  drag(app, "n", 28, halfway = function() app$wait_for_idle())
+  expect_input(app, "n", "8", 8)
+  expect_equal(text_in(app, "written"), "Now 8 is 8, and twice that is 16.")
+
+  # A result stays when the server makes one of its places again
+  for (i in 1:2) {
+    click(app, "again")
+    expect_equal(text_in(app, "stays"), sprintf("Before %d.", i))
+    expect_equal(text_in(app, "made"), sprintf("Made %d.", i))
+  }
+  expect_equal(count(app, c("n", "double", "total")), rep(1, 3))
+  expect_equal(advice(app), character())
+})
+
+test_that("what a name shows moves to the tab that is open", {
+  app <- start_names("names-tabs")
+  open_tab <- function(name) {
+    app$run_js(sprintf("document.querySelector('[data-value=%s]').click()", name))
+    app$wait_for_idle()
+  }
+  expect_equal(text_in(app, "one"), "One has 5, 1, and 6.")
+  n <- 5
+  tabs <- c("Two", "Three", "Four", "One", "Two", "Four", "Three", "One")
+  for (i in seq_along(tabs)) {
+    open_tab(tabs[i])
+    if (tabs[i] == "Four") next
+    # The one for the keyboard is here, too
+    app$run_js("document.getElementById('n').focus()")
+    press(app, "ArrowUp")
+    n <- n + 1
+    # And so is the update that the server sends when a tab opens
+    expect_equal(text_in(app, tolower(tabs[i])), sprintf("%s has %d, %d, and %d.", tabs[i], n, i + 1, n + 1))
+    # Nothing is lost when the server writes this text again
+    if (tabs[i] == "Three") {
+      click(app, "again")
+      expect_equal(text_in(app, "three"), sprintf("Three has %d, %d, and %d.", n, i + 1, n + 1))
+      expect_equal(app$get_value(input = "n"), n)
+    }
+  }
+  expect_equal(count(app, c("n", "opened", "next_one")), rep(1, 3))
+  expect_equal(advice(app), character())
+})
+
+test_that("the keyboard reaches what is in the panel that is open", {
+  app <- start_names("names-tabs")
+  for (panel in c("B", "A")) {
+    app$run_js(sprintf("document.querySelector('.accordion-item[data-value=%s] button').click()", panel))
+    id <- paste0("in_", tolower(panel))
+    app$wait_for_js(sprintf("document.querySelector('#%s #s') !== null", id))
+    app$run_js("document.getElementById('s').focus()")
+    press(app, "ArrowUp")
+    expect_equal(text_in(app, id), sprintf("%s has %d.", panel, if (panel == "B") 2 else 3))
+  }
+})
+
+test_that("the keyboard reaches what is in a dialog", {
+  open_dialog <- function(app) {
+    click(app, "ask")
+    app$wait_for_js("document.querySelector('#question #n') !== null")
+    app$run_js("document.getElementById('n').focus()")
+    press(app, "ArrowUp")
+  }
+  close_dialog <- function(app) {
+    app$run_js("document.querySelector('.modal-footer button').click()")
+    app$wait_for_js("document.getElementById('question') === null")
+    app$wait_for_idle()
+  }
+
+  # In Bootstrap 3
+  app <- start_names("names-server")
+  open_dialog(app)
+  expect_equal(text_in(app, "question"), "Is it 6 and 12?")
+  close_dialog(app)
+  expect_equal(box(app, "n", c("drag", "written")), "drag")
+  drag(app, "n", 20)
+  expect_input(app, "n", "8", 8)
+  expect_equal(advice(app), character())
+
+  # And in Bootstrap 5
+  app <- start_names("names-tabs")
+  open_dialog(app)
+  press(app, "Tab")
+  press(app, "Enter")
+  expect_equal(text_in(app, "question"), "Is it 6 and biased?")
+  close_dialog(app)
+  expect_equal(box(app, "n", c("one", "two")), "one")
+  expect_equal(box(app, "coin", "page"), "page")
+  expect_input(app, "coin", "biased", "biased")
+  expect_equal(advice(app), character())
+})
+
+test_that("the keyboard reaches what is in a card on full screen", {
+  app <- start_names("names-tabs")
+  app$run_js("document.querySelector('.card:has(#right) .bslib-full-screen-enter').click()")
+  app$wait_for_js("document.querySelector('#right #z') !== null")
+  app$run_js("document.getElementById('z').focus()")
+  press(app, "ArrowUp")
+  expect_equal(text_in(app, "right"), "Right has 2.")
+  press(app, "Escape")
+  expect_equal(text_in(app, "left"), "Left has 2.")
+  drag(app, "z", 20)
+  expect_input(app, "z", "4", 4)
+})
+
+test_that("a drag goes on when another text with the number goes away", {
+  app <- start_names("names-tabs")
+  expect_equal(text_in(app, "only"), "Only 5.")
+  drag(app, "any-small", 60)
+  expect_input(app, "small", "12", 12)
+  expect_equal(text_in(app, "any"), "There are 12.")
+  # From now on, this is the real one
+  app$run_js("document.getElementById('small').focus()")
+  press(app, "ArrowUp")
+  expect_equal(text_in(app, "any"), "There are 13.")
 })

@@ -145,7 +145,9 @@ Everything above goes in a placeholder of `tangle()` as well, and the common cas
 | `n = tangleNumericInput("n", 20, max = 50)` | that input |
 | nothing | the result `output$n`, for `{n}` |
 
-An input or output that you keep in a variable is found by its name. A name can appear more than once in one text, and the copies stay in step.
+An input or output that you keep in a variable is found by its name.
+
+A number, a word, or a result can come up as often as you like, in one text or in several. All of its places stay in step, and a reader can drag or click any of them. Anything else, such as an action link, goes in one place.
 
 ## Change an input from the server
 

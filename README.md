@@ -57,7 +57,7 @@ shinyApp(ui, server)
 For more than one input, `tangle()` lets you write the text as it will
 be read, with a name in braces wherever something should be interactive.
 It works much like glue, for Shiny inputs and outputs. It is optional,
-except for equations and for showing the same input twice.
+except for equations.
 
 ``` r
 ui <- fluidPage(
@@ -81,6 +81,9 @@ server <- function(input, output, session) {
 - A name that you define becomes that input, and any other name becomes
   a result.
 - An input or output kept in a variable is found by its name.
+- A number, a word, or a result can come up again, in the same text or
+  in another one. All of its places stay in step, and a reader can drag
+  or click any of them.
 - Any Shiny input or output can go in a placeholder: an `actionLink()`
   that draws a new random sample, or a `plotOutput()` between two
   paragraphs.

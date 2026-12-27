@@ -20,8 +20,9 @@
 #' or output will do: an [shiny::actionLink()] is as welcome as an inline number,
 #' and a [shiny::plotOutput()] can sit between two paragraphs.
 #'
-#' A name can appear more than once within one text. The first is the input, and
-#' the others follow it. Repeated numbers can be dragged too.
+#' A number, a phrase, or a result can appear more than once, in one text or in
+#' several. All of its places show the same, and a reader can drag or click any of
+#' them. Anything else goes in one place.
 #'
 #' @section Text:
 #' The text is Markdown, so `**bold**`, lists, and links work, and a blank line

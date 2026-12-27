@@ -8,6 +8,8 @@ changes.
 * `tangle()` writes interactive text as one string, with `{placeholders}` for
   inputs and results. Like glue, it finds variables that hold them. Any Shiny
   input or output can fill a placeholder.
+* A number, a word, or a result can be in several places, also in different texts.
+  All of them stay in step, and a reader can drag or click any of them.
 * Inputs and results can go inside equations, typeset with the bundled KaTeX.
 * `tanglePoint()` puts a point or a line on a `plotOutput()` that readers can
   drag. It changes inline numbers, and follows them.

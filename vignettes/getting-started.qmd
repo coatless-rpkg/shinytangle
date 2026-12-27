@@ -88,13 +88,14 @@ shinyApp(ui, server)
 
 `r figure("placeholders", "Each name in braces is replaced by what it stands for. A name that you do not define is a result.")`
 
-Three rules cover most of it:
+Four rules cover most of it:
 
 - **A name you define is an input.** Give a single number, a few words, or any Shiny input.
 - **Any other name is a result.** `{heads}` shows `output$heads`.
+- **A name can come up again**, in the same text or in another one. Numbers, words, and results then show the same everywhere, and a reader can drag or click any of them.
 - **The text is Markdown.** `**bold**` and lists work, and a blank line starts a new paragraph.
 
-`tangle()` is a convenience. The inputs work without it, as in the first app. You need it only for [equations](equations-and-plots.html) and for showing one input in two places.
+`tangle()` is a convenience. The inputs work without it, as in the first app. You need it only for [equations](equations-and-plots.html).
 
 ## Add a picture
 

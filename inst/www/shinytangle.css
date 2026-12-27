@@ -153,6 +153,11 @@
   opacity: 0.5;
 }
 
+/* An empty spot in a row or a grid */
+.shinytangle-apart {
+  position: absolute;
+}
+
 /* A slow result turns pale, without a spinner on top of the words around it */
 span.shinytangle-output.recalculating::after {
   display: none;

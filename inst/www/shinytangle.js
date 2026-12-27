@@ -80,6 +80,7 @@
   // output$n_before can show input$n_before.
 
   const befores = new WeakMap(); // hidden element -> { source, binding, value, send }
+  const hiddenOnes = new WeakMap(); // input -> its hidden element
   let gesture = 0;
   let captured = 0; // the gesture that the values were kept for
   let lastKey = { target: null, time: 0 };
@@ -89,7 +90,8 @@
     const id = el.id + "_before";
     const other = document.getElementById(id);
     if (other && !other.matches(".shiny-bound-output")) return; // the author has an input by this name
-    let hidden = document.querySelector(".shinytangle-before[data-input-id='" + CSS.escape(id) + "']");
+    let hidden = document.querySelector(".shinytangle-before[data-input-id='" + CSS.escape(id) + "']") ||
+      hiddenOnes.get(el); // an input that has been away
     if (!hidden) {
       hidden = document.createElement("span");
       hidden.dataset.inputId = id;
@@ -105,6 +107,7 @@
       capture(known);
     }
     if (el.nextSibling !== hidden) el.after(hidden);
+    hiddenOnes.set(el, hidden);
   }
 
   function capture(before) {
@@ -357,7 +360,7 @@
       if (event.button !== 0 || !event.isPrimary) return;
       acceptTyping(state);
       dragged = false;
-      state.drag = { x: event.clientX, y: event.clientY, lastX: event.clientX, from: state.value };
+      state.drag = { handle: handle, x: event.clientX, y: event.clientY, lastX: event.clientX, from: state.value };
       handle.setPointerCapture(event.pointerId);
     }, { signal });
 
@@ -380,9 +383,10 @@
     }, { signal });
 
     function endDrag() {
-      const drag = state.drag;
-      state.drag = null;
       handle.classList.remove("shinytangle-dragging");
+      const drag = state.drag;
+      if (!drag || drag.handle !== handle) return null; // the reader is dragging another repeat
+      state.drag = null;
       return drag;
     }
 
@@ -699,10 +703,30 @@
   // After the others, which create the elements that this one looks for
   Shiny.inputBindings.register(beforeBinding, "shinytangle.before", -1);
 
-  // Repeats -------------------------------------------------------------------
+  // Names ---------------------------------------------------------------------
   //
-  // Shiny allows each id on a page once. Wherever else a name comes up, an echo
-  // shows the same text and passes a drag or a click on to the real input.
+  // Shiny allows each id on a page once, but a name can come up in several texts. So an
+  // element marks every spot where a name comes up, and of all that the server has sent
+  // for these spots, one is real: an input rather than a result. The others stand by,
+  // outside of the page.
+  //
+  // Shiny does not work out a result that is out of sight, for example in another tab, and
+  // a keyboard cannot reach an input there. So the real one moves to a spot where it can
+  // be seen. It stays bound on the way, or an update from the server could get lost.
+  //
+  // The other spots echo its text, and pass a drag or a click on.
+
+  const INPUTS = ".shinytangle-number, .shinytangle-word";
+  const PLACES = ".shinytangle-output";
+  const EITHER = INPUTS + ", " + PLACES;
+
+  function findAll(selector) {
+    return Array.from(document.querySelectorAll(selector));
+  }
+
+  function withId(id) {
+    return findAll("#" + CSS.escape(id));
+  }
 
   // Elements inside the page as it first loads are created before their children
   // and before what follows them
@@ -714,25 +738,40 @@
     }
   }
 
+  // A spot knows its `original`, which is what the server has sent for it, and it `holds`
+  // the real one if that is here. A repeat within one text has no original.
   class Echo extends HTMLElement {
     connectedCallback() {
-      const echo = this;
-      whenParsed(function () {
-        if (echo.isConnected && !echo.controller) echo.follow();
-      });
+      watcher.observe(blockAround(this));
+      if (this.source) this.follow(this.source); // an equation has moved it
     }
 
     disconnectedCallback() {
+      this.stop();
+      if (!gone.size) queueMicrotask(settleGone);
+      gone.add(this.dataset.for);
+    }
+
+    stop() {
       if (this.controller) this.controller.abort();
       this.controller = null;
     }
 
-    follow() {
+    // Echo this element from now on, or nothing
+    follow(el) {
       const echo = this;
-      const el = document.getElementById(echo.dataset.for);
-      if (!el) return;
+      if (el === echo.source && Boolean(el) === Boolean(echo.controller)) return;
+      echo.stop();
+      echo.source = el;
+      if (!el) {
+        echo.className = echo.title = echo.textContent = "";
+        return;
+      }
       const signal = (echo.controller = new AbortController()).signal;
+      const isNumber = el.matches(".shinytangle-number");
       const isWord = el.matches(".shinytangle-word");
+      echo.className = "shinytangle-echo-" + (isNumber ? "number" : isWord ? "word" : "output");
+      echo.title = isNumber ? el.title : "";
 
       function copy() {
         echo.textContent = isWord ? currentOption(el).textContent : el.textContent;
@@ -742,17 +781,244 @@
       signal.addEventListener("abort", function () { observer.disconnect(); });
       copy();
 
-      if (el.matches(".shinytangle-number")) {
+      if (isNumber) {
         listenForDrag(echo, el, signal);
       } else if (isWord) {
         echo.addEventListener("click", function (event) {
           moveOption(el, event.shiftKey ? -1 : 1);
         }, { signal });
       }
-      if (!el.matches(".shinytangle-output")) {
+      if (isNumber || isWord) {
         echo.addEventListener("selectstart", function (event) { event.preventDefault(); }, { signal });
       }
     }
+  }
+
+  function spotsOf(name) {
+    return findAll('shinytangle-echo[data-for="' + CSS.escape(name) + '"]');
+  }
+
+  // Bootstrap 3 does not say that a dialog is modal. A card on full screen covers the
+  // page as well.
+  function openDialog() {
+    return findAll("[aria-modal=true], .modal.in, .bslib-card[data-full-screen=true]").pop();
+  }
+
+  // 0 is out of sight, 1 is behind a dialog where nobody can reach it, and 2 is in sight
+  function sightOf(el, dialog) {
+    if (!el.getClientRects().length) return 0;
+    return !dialog || dialog.contains(el) ? 2 : 1;
+  }
+
+  function isInSight(el) {
+    return sightOf(el, openDialog()) === 2;
+  }
+
+  let isReady = false;
+  let isSettling = false;
+
+  // `scope` is new content that Shiny is about to bind
+  function settleNames(names, scope) {
+    if (isSettling) return; // Shiny asks again for whatever is bound on the way
+    isSettling = true;
+    try {
+      new Set(names).forEach(function (name) { settle(name, scope); });
+    } finally {
+      isSettling = false;
+    }
+  }
+
+  // Before Shiny binds new content, it asks every binding for its inputs, this one first
+  Shiny.inputBindings.register(Object.assign(new Shiny.InputBinding(), {
+    find: function (scope) {
+      const content = $(scope)[0];
+      if (content && content.isConnected) {
+        isReady = true;
+        const all = findAll(EITHER + ", shinytangle-echo");
+        settleNames(all.map(function (el) { return el.dataset.for || el.id; }), content);
+      }
+      return $();
+    }
+  }), "shinytangle.names", 1000);
+
+  // The names of spots that the server has taken away
+  const gone = new Set();
+
+  function settleGone() {
+    const names = Array.from(gone);
+    gone.clear();
+    settleNames(names);
+  }
+
+  $(document).on("shiny:bound", function (event) {
+    if (event.target.id) settleNames([event.target.id]);
+  });
+
+  document.addEventListener(CHANGE, function (event) {
+    if (event.detail.settled) settleNames([event.target.id]);
+  });
+
+  // Tells when a tab, a panel, or a dialog opens or closes, as this gives everything in it
+  // a size or takes it away
+  const watcher = new ResizeObserver(function (entries) {
+    const names = new Set();
+    entries.forEach(function ({ target }) {
+      if (!target.isConnected) watcher.unobserve(target);
+      target.querySelectorAll("shinytangle-echo").forEach(function (spot) { names.add(spot.dataset.for); });
+    });
+    // Later, because the browser complains when this changes a size once more
+    setTimeout(function () { if (isReady) settleNames(names); });
+  });
+
+  // What is within a line has no size that the browser would tell
+  function blockAround(el) {
+    const around = el.parentElement;
+    return /^(inline|contents)$/.test(getComputedStyle(around).display) ? blockAround(around) : around;
+  }
+
+  let clock = 0;
+
+  function settle(name, scope) {
+    const known = spotsOf(name);
+    const news = findNews(name, known);
+    // Shiny has not come to it yet, and asks in a moment
+    if (!scope && news.some(function (el) { return !isBound(el); })) return;
+    if (!known.length && news.length < 2) return;
+
+    // The server has taken the text of the real one away, or has written it again
+    const last = known.map(function (spot) { return spot.holds || spot.source; }).find(Boolean);
+    if (last && !known.some(function (spot) { return spot.original === last; })) takeOut(last, known);
+
+    news.forEach(mark);
+    const spots = news.length ? spotsOf(name) : known;
+    const originals = spots.filter(function (spot) { return spot.original; });
+    if (!originals.length) return;
+
+    // An input comes before a result, and then the last one before others
+    const scores = originals.map(function (spot) {
+      const isLast = spot.original === last || isBound(spot.original);
+      return (spot.original.matches(INPUTS) ? 4 : 0) + (isLast ? 2 : 0) + (known.includes(spot) ? 1 : 0);
+    });
+    const best = originals[scores.indexOf(Math.max(...scores))];
+    const real = best.original;
+    originals.forEach(function ({ original }) {
+      if (original !== real) takeOut(original, spots);
+    });
+    if (last && last !== real && known.includes(best)) keepValue(real, last);
+
+    // It stays where it is for as long as it can be seen, and then goes to the spot that has
+    // come into sight last, for example in a tab that has just been opened
+    clock++;
+    const dialog = openDialog();
+    spots.forEach(function (spot) {
+      const sight = sightOf(spot, dialog);
+      if (sight !== spot.sight) Object.assign(spot, { sight: sight, since: clock });
+    });
+    const next = spots.slice().sort(function (a, b) { return b.sight - a.sight || b.since - a.since; })[0];
+    const here = spots.find(function (spot) { return spot.holds === real; });
+    // Not in the middle of a drag, and not while Shiny is busy binding it
+    const isHeld = [real, ...spots].some(function (el) { return el.matches(".shinytangle-dragging"); });
+    const isOnItsWay = real.isConnected && !isBound(real) && !(scope && scope.contains(real));
+    const target = here && (here.sight === next.sight || isHeld || isOnItsWay) ? here : next;
+    if (target !== here) put(real, target, scope);
+
+    // A color belongs to the spot, or else to the original
+    spots.forEach(function (spot) {
+      if (spot.look === undefined) spot.look = spot.style.cssText;
+      const isEcho = spot !== target;
+      spot.holds = isEcho ? null : real;
+      spot.follow(isEcho ? real : null);
+      setStyle(spot, isEcho ? spot.look || best.look : "");
+      // In a row or a grid, an empty spot would get a gap of its own
+      const isItem = !isEcho && /flex|grid/.test(getComputedStyle(spot.parentElement).display);
+      spot.classList.toggle("shinytangle-apart", isItem);
+    });
+    setStyle(real, target.look || best.look);
+  }
+
+  function setStyle(el, style) {
+    if (el.style.cssText !== style) el.style.cssText = style;
+  }
+
+  // What is on the page by this name, and has no spot yet
+  function findNews(name, known) {
+    return withId(name).filter(function (el) {
+      return el.matches(EITHER) && !known.some(function (spot) { return spot.original === el || spot.holds === el; });
+    });
+  }
+
+  function mark(el) {
+    const spot = document.createElement("shinytangle-echo");
+    spot.dataset.for = el.id;
+    spot.look = el.style.cssText;
+    el.before(spot);
+    spot.original = spot.holds = el;
+  }
+
+  function isBound(el) {
+    return el.matches(".shiny-bound-input, .shiny-bound-output");
+  }
+
+  function takeOut(el, spots) {
+    if (isBound(el)) Shiny.unbindAll(el, true);
+    if (!el.isConnected) return;
+    el.remove();
+    spots.forEach(function (spot) { if (spot.holds === el) spot.holds = null; });
+  }
+
+  // The next input takes over with what the reader has chosen
+  function keepValue(el, last) {
+    if (el.matches(".shinytangle-number") && last.matches(".shinytangle-number")) {
+      const state = numberState(el);
+      state.value = fit(state, numberState(last).value);
+      renderNumber(el);
+    } else if (el.matches(".shinytangle-word") && last.matches(".shinytangle-word")) {
+      selectOption(el, findOption(options(el), currentOption(last).dataset.value) || currentOption(el));
+    }
+  }
+
+  function put(el, spot, scope) {
+    spot.after(el);
+    if (hiddenOnes.has(el)) el.after(hiddenOnes.get(el));
+    if (scope && scope.contains(spot)) return;
+    if (isBound(el)) lookAgain();
+    else if (el.matches(INPUTS)) bindNow(el);
+    else bindSoon(spot);
+  }
+
+  // The next thing in line can be an update for this input, so it does not wait. In a box
+  // of its own, there is nothing else that Shiny could find.
+  async function bindNow(input) {
+    const box = document.createElement("span");
+    input.before(box);
+    box.append(input);
+    Shiny.initializeInputs(box);
+    await Shiny.bindAll(box);
+    box.replaceWith(...box.childNodes);
+  }
+
+  // An output can take a while, and Shiny would bind it twice if it came across it in the
+  // meantime. So this waits until Shiny is done with what the server has sent before.
+  function bindSoon(spot) {
+    async function bind() {
+      if (!spot.isConnected) return;
+      Shiny.initializeInputs(spot.parentElement);
+      await Shiny.bindAll(spot.parentElement);
+    }
+    const queue = Shiny.shinyapp.taskQueue; // not documented, so it may be gone one day
+    if (queue) queue.enqueue(bind);
+    else bind();
+  }
+
+  // Whenever it has bound something, Shiny finds out which outputs are in sight. It does
+  // not always notice that by itself once one has moved.
+  let isLooking = false;
+  async function lookAgain() {
+    if (isLooking) return;
+    isLooking = true;
+    await Shiny.initializedPromise;
+    isLooking = false;
+    Shiny.bindAll(document.createElement("span"));
   }
 
   customElements.define("shinytangle-echo", Echo);
