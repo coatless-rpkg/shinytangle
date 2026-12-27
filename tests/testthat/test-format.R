@@ -69,6 +69,10 @@ test_that("any function can write the number", {
   # A log scale lands on multiples of the step, and on its limits
   x <- number(1, min = 1, max = 95, step = 10, log = TRUE, format = function(x) paste0("v", x))
   expect_equal(names(jsonlite::fromJSON(attr_of(x, "data-labels"))), as.character(c(1, seq(10, 90, 10), 95)))
+  # One decimal place cannot show 7.26, so the number goes no further than 7.2
+  x <- number(3, min = 1, max = 7.26, step = 0.5, log = TRUE, format = function(x) paste(x, "km"))
+  labels <- unlist(jsonlite::fromJSON(attr_of(x, "data-labels")), use.names = FALSE)
+  expect_equal(utils::tail(labels, 2), c("7 km", "7.2 km"))
 
   expect_equal(rendered(3, format = function(m) month.name[m]), "March")
   expect_equal(rendered(as.Date("2024-05-06"), format = function(d) base::format(d, "%d %B")), "06 May")

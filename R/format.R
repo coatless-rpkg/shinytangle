@@ -119,7 +119,7 @@ make_labels <- function(format, value, min, max, step, digits, log) {
   } else {
     seq(min, max, by = step)
   }
-  values <- unique(round(c(values, value), digits)) + 0
+  values <- unique(vapply(c(values, value), fit_within, 0, min, max, digits)) + 0
   labels <- lapply(values, function(x) {
     label <- format(x)
     if (length(label) != 1) {

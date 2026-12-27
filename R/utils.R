@@ -8,7 +8,7 @@ check_number <- function(x, name) {
   if (!is_number(x)) {
     stop("`", name, "` must be a single number.", call. = FALSE)
   }
-  as.numeric(x)
+  without_noise(as.numeric(x))
 }
 
 check_positive <- function(x, name) {
@@ -111,6 +111,12 @@ decimals <- function(x, max = 10) {
     }
   }
   max
+}
+
+# 0.3 for the 0.30000000000000004 that a calculation can give
+without_noise <- function(x) {
+  rounded <- round(x, decimals(x))
+  if (abs(x - rounded) <= 1e-12 * max(1, abs(x))) rounded else x
 }
 
 # Decimal places worth showing for a starting value: all of a short one, and at

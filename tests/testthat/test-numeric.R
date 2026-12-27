@@ -18,6 +18,30 @@ test_that("enough decimals are shown for every reachable value", {
   expect_equal(text_of(tangleNumericInput("x", 0.1 + 0.2)), "0.3")
 })
 
+test_that("rounding noise in a limit is ignored", {
+  low <- seq(0, 1, length.out = 11)[4]
+  expect_false(low == 0.3)
+  x <- tangleNumericInput("x", low, min = low, max = 1, step = 0.1)
+  expect_equal(text_of(x), "0.3")
+  expect_equal(attr_of(x, "data-min"), "0.3")
+
+  high <- 0.7 + 0.1
+  expect_false(high == 0.8)
+  x <- tangleNumericInput("x", high, max = high, step = 0.2 + 0.1)
+  expect_equal(text_of(x), "0.8")
+  expect_equal(attr_of(x, "data-max"), "0.8")
+  expect_equal(attr_of(x, "data-step"), "0.3")
+  expect_equal(text_of(tangleNumericInput("x", 100 * 0.57, max = 100 * 0.57)), "57")
+
+  s <- recording_session()
+  updateTangleNumericInput(s$session, "x", value = low, max = high)
+  expect_identical(s$sent$message, list(value = 0.3, max = 0.8))
+
+  # Many decimals are not noise
+  x <- tangleNumericInput("x", 1, max = 1.23456789012)
+  expect_equal(attr_of(x, "data-max"), "1.23456789012")
+})
+
 test_that("a long decimal is rounded, and the shown value is the value sent", {
   x <- tangleNumericInput("x", 1 / 3)
   expect_equal(text_of(x), "0.3333")
